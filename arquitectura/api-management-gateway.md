@@ -16,6 +16,7 @@ El estado siguiente se basa en la configuración y el código del repositorio. L
 | Validación y trazabilidad | El Gateway controla el tamaño de solicitud, limita los tiempos de conexión y respuesta y propaga `X-Correlation-Id`. Los servicios validan el contenido de negocio. La exposición HTTP de Actuator incluye `health` e `info`. |
 | Red de despliegue | El perfil de Render incluye destinos `onrender.com` por defecto para Gestión y Operación. El aislamiento de red se verifica en el entorno de despliegue. |
 | Mensajería interna | RabbitMQ está integrado entre Gestión y Operación, pero deshabilitado por configuración. AMQP no pasa por el Gateway ni expone una ruta `/api/v1`. El Gateway solo publica REST [cite: 11]. |
+| Documentación OpenAPI | Revisión estática del 06/12/2026 sobre backend `859c5c3`: los servicios deshabilitan documentación por defecto y las rutas del Gateway no agregan OpenAPI ni Swagger UI. La clasificación por servicio, funcionalidad y ámbito se define en [contrato externo §3.7](../integraciones/api-contract.md#37-catálogo-documental-para-swaggeropenapi). |
 
 ## 2. Políticas propuestas
 
@@ -52,6 +53,8 @@ El Gateway aplicará **una cuota general por consumidor para todas las rutas pú
 ### 2.4. Catálogo de APIs y compatibilidad
 
 Mantener un catálogo de método, ruta, consumidor, política, proveedor y prueba. La matriz siguiente sirve como punto de partida. Si se cambia una ruta pública, un permiso exigido, una cuota efectiva o una respuesta contractual, acordar el cambio con los consumidores y actualizar la definición canónica antes de activarlo. La propuesta usa los contratos de Despacho existentes [cite: 1, 2].
+
+Los catálogos completos de [Gestión §2.1](../integraciones/api-contract-gestion-despachos.md#21-clasificación-por-funcionalidad-y-ámbito) y [Operación §2.1](../integraciones/api-contract-operacion-reparto.md#21-clasificación-por-funcionalidad-y-ámbito) distinguen administración, reparto, integraciones externas y API interna. Una agrupación de documentación no crea una ruta pública: `/internal/v1/**` conserva su servidor privado. Las APIs consumidas de Productos, Ventas y Seguridad se enlazan a sus proveedores, sin incorporarlas como operaciones propias del Gateway. Los pendientes de contraste con Swagger se registran en [Común §3.8](../integraciones/api-contract.md#38-resultado-y-cierre-del-contraste-con-openapi).
 
 | Operación | Consumidor y control acordado | Proveedor | Límite para el hito | Verificación prevista |
 |---|---|---|---|---|

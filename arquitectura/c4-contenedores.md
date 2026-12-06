@@ -1,6 +1,6 @@
 # Arquitectura C4: Diagrama de Contenedores
 
-> **Estado:** Diseño actualizado conforme a `develop` (backend `859c5c3` y frontend `1bc5458`). RabbitMQ está integrado en el código, pero permanece deshabilitado por configuración y su activación está pendiente. Las decisiones técnicas abiertas se indican en la sección 8.
+> **Revisión documental: 06/12/2026.** Referencia backend local `859c5c3`; referencia frontend previamente documentada `1bc5458`. RabbitMQ está integrado y deshabilitado por defecto; no se comprobó su configuración efectiva en el despliegue. Los proveedores de despliegue son la arquitectura prevista, no evidencia de aprovisionamiento. Decisiones abiertas en §8; correspondencia con IcePanel en §10.
 
 Este documento presenta el nivel 2 del modelo C4. Muestra una arquitectura con dos aplicaciones frontend, un API Gateway, dos microservicios, persistencia administrada, mensajería interna con RabbitMQ pendiente de activación y notificación asíncrona mediante webhook HTTPS con outbox.
 
@@ -20,14 +20,14 @@ flowchart TB
     classDef externo fill:#F8FAFC,color:#0F172A,stroke:#64748B,stroke-width:2px
     classDef persona fill:#0F4C5C,color:#FFFFFF,stroke:#08313B,stroke-width:2px
 
-    GESTORES["Gestores y administrador"]:::persona
+    GESTORES["Gestor de Despacho"]:::persona
     REPARTIDOR["Repartidor"]:::persona
 
     subgraph SISTEMA["Sistema de Despacho y Entrega"]
         direction TB
 
         subgraph VERCEL["Vercel · 2 despliegues frontend"]
-            FA["Frontend Administrativo<br/>React + Vite + Mantine<br/>F-01, F-02, F-04, F-05 y F-06"]:::frontend
+            FA["Frontend Administrativo<br/>React + Vite + Mantine<br/>F-01, F-02, F-04, F-05 y F-06<br/>Incluye mapas administrativos GeoJSON"]:::frontend
             FR["Frontend del Repartidor<br/>React + Vite + Mantine<br/>Experiencia mobile-first de F-03"]:::frontend
         end
 
@@ -40,7 +40,7 @@ flowchart TB
         MQ["RabbitMQ · integrado, pendiente de activación<br/>despacho.capacidad · despacho.estado<br/>Transporte opcional, no fuente de datos"]:::broker
 
         subgraph SUPABASE["Supabase · datos administrados"]
-            BDG[("PostgreSQL<br/>Datos de Gestión de Despachos<br/>Base lógica separada")]:::datos
+            BDG[("PostgreSQL + PostGIS<br/>Datos y geometrías de Gestión<br/>Base lógica separada")]:::datos
             BDR[("PostgreSQL<br/>Datos de Operación y Flota<br/>Base lógica separada")]:::datos
             OBJ[("Storage privado<br/>Fotografías de evidencia")]:::datos
         end
@@ -81,6 +81,7 @@ flowchart TB
     FR -.->|"Sesión: origen de G7 configurable, proveedor real pendiente"| SEG
     GW -->|"Obtiene descubrimiento y JWKS para validar tokens"| SEG
     MD -->|"Obtiene tokens de servicio para APIs externas"| SEG
+    MR -->|"Valida identidad y obtiene credencial técnica para Gestión"| SEG
 ```
 
 ## 2. Catálogo de contenedores
@@ -90,10 +91,10 @@ flowchart TB
 | Frontend Administrativo | Experiencia para `GESTOR_DESPACHO`: zonas, tarifas, programación, incidencias, flota y jornadas | React 19, Vite, Mantine y TypeScript | Proyecto independiente en Vercel | API Gateway y, mediante URL firmada, Storage |
 | Frontend del Repartidor | Ruta diaria, detalle, transiciones en campo, evidencia y cierre de jornada | React 19, Vite, Mantine y TypeScript; diseño mobile-first | Proyecto independiente en Vercel | API Gateway y, mediante URL firmada, Storage |
 | API Gateway | Entrada pública de negocio. Enruta por capacidad, valida inicialmente el JWT, aplica CORS, controla el tamaño de solicitudes y propaga la correlación | Java 21 y Spring Cloud Gateway | Servicio independiente en Render | Seguridad y Usuarios, ambos microservicios |
-| Microservicio Gestión de Despachos | Fuente única de zonas, tarifas y del estado del despacho. Aplica el límite vigente de cotizaciones y gestiona asignaciones, reprogramaciones, seguimiento, historial y eventos | Java 21, Spring Boot 4.1.3, Maven, Spring Web, Spring Security y JPA | Servicio independiente en Render | Su PostgreSQL, Operación de Reparto, Productos y Ofertas, Ventas y Postventa y, al activarse, RabbitMQ |
-| Microservicio Operación de Reparto y Flota | Fuente única de repartidores, furgonetas, jornadas y capacidad; operación móvil y gestión de evidencias | Java 21, Spring Boot 4.1.3, Maven, Spring Web, Spring Security y JPA | Servicio independiente en Render | Su PostgreSQL, Storage, Gestión de Despachos, Seguridad y Usuarios y, al activarse, RabbitMQ |
+| Microservicio Gestión de Despachos | Fuente única de distritos, geometrías, zonas, tarifas y del estado del despacho. Aplica el límite de cotizaciones y gestiona asignaciones, reprogramaciones, seguimiento, historial y eventos | Java 21, Spring Boot 4.1.3, Maven, Spring Web, Spring Security, acceso JDBC y JPA | Servicio independiente en Render | Su PostgreSQL/PostGIS, Operación de Reparto, Productos y Ofertas, Ventas y Postventa, Seguridad y, al activarse, RabbitMQ |
+| Microservicio Operación de Reparto y Flota | Fuente única de repartidores, furgonetas, jornadas y capacidad; operación móvil y gestión de evidencias | Java 21, Spring Boot 4.1.3, Maven, Spring Web, Spring Security, acceso JDBC y dependencias JPA | Servicio independiente en Render | Su PostgreSQL, Storage, Gestión de Despachos, Seguridad y Usuarios y, al activarse, RabbitMQ |
 | RabbitMQ (broker interno) | Transporte opcional para proyecciones y liberaciones de Gestión hacia Operación. No decide el estado del despacho ni conserva la verdad operativa | RabbitMQ con exchanges topic y DLX | Integrado en `develop`; **activación pendiente** en el entorno compartido | Gestión publica; Operación consume y registra `eventos_procesados` |
-| Datos de Gestión de Despachos | Zonas, tarifas, despachos, historial, intentos, recepciones, idempotencia, bandeja de eventos salientes y solicitudes de liberación | PostgreSQL administrado por Supabase | Base lógica separada | Solo Gestión de Despachos |
+| Datos de Gestión de Despachos | Distritos, geometrías, zonas, tarifas, cotizaciones, despachos, historial, intentos, recepciones, resultados durables, eventos salientes y solicitudes de liberación | PostgreSQL y extensión PostGIS; Supabase como proveedor previsto | Base lógica separada | Solo Gestión de Despachos |
 | Datos de Operación y Flota | Repartidores, furgonetas, jornadas, reservas, proyección de ruta, evidencias y `eventos_procesados` | PostgreSQL administrado por Supabase | Base lógica separada | Solo Operación de Reparto y Flota |
 | Storage de evidencias | Binarios de fotografías en un bucket privado; acceso temporal mediante URL firmada | Supabase Storage | Bucket privado | Operación de Reparto y clientes autorizados mediante URL temporal |
 
@@ -142,12 +143,7 @@ El webhook no es un contenedor adicional: es una relación HTTPS saliente hacia 
 
 ### 4.2. Transporte interno RabbitMQ
 
-La topología se define en el [contrato externo §3.6](../integraciones/api-contract.md#36-mensajería-interna-con-rabbitmq) y no se duplica aquí:
-
-| Exchange | Routing key publicada | Cola | Consumidor |
-|---|---|---|---|
-| `despacho.capacidad` (topic) | `operacion.liberacion.{idReserva}` | `operacion.liberaciones` | Operación |
-| `despacho.estado` (topic) | `despacho.proyeccion` | `despacho.eventos.estado` | Operación |
+La topología, las routing keys y el sobre tienen su definición canónica en el [contrato externo §3.6](../integraciones/api-contract.md#36-mensajería-interna-con-rabbitmq). Aquí se justifica la decisión arquitectónica, sin crear otra versión del contrato.
 
 Gestión declara los exchanges y publica desde sus bandejas durables; Operación declara las colas, los bindings, el dead-letter exchange `despacho.dlx` y las DLQ, y registra cada `eventId` en `eventos_procesados`.
 
@@ -159,19 +155,42 @@ La activación implica tres precisiones:
 
 Estas limitaciones se registran como trabajo pendiente antes de activar el transporte en un entorno compartido.
 
+### 4.3. Evaluación del uso actual de RabbitMQ
+
+**Decisión documental:** conservar los adaptadores existentes como transporte opcional para comunicaciones diferidas; mantener HTTP como línea base mientras no se cierre la recuperación y la confirmación del efecto. No se necesita crear una funcionalidad nueva para justificar el broker: los casos actuales provienen de F-02, F-03, F-04 y F-06. La integración del código no acredita una mejora de latencia, disponibilidad o capacidad; no se midieron esos beneficios en esta revisión [cite: 4].
+
+| Flujo | Funcionalidad que lo requiere | Aporte del transporte asíncrono | Condición para su uso |
+|---|---|---|---|
+| Proyección del estado y de la ruta | F-02 asigna/reordena; F-03 consulta y origina transiciones; F-06 presenta la operación | Desacopla la entrega de la copia de lectura de la disponibilidad inmediata de Operación; permite acumular trabajo durante una interrupción | Aplicar versiones crecientes, tolerar duplicados y disponer de conciliación; la ruta puede estar temporalmente desactualizada |
+| Liberación después de entrega | F-03 confirma entrega; F-06 actualiza ocupación | Permite entregar la solicitud después de confirmar el estado canónico | No anunciar capacidad disponible antes del efecto en Operación; mantener recuperación durable |
+| Liberación después de recepción en centro | F-04 registra retorno físico; F-06 libera la reserva original | El retorno puede persistirse aunque Operación no esté disponible | Resolver la diferencia entre confirm del broker y `CONFIRMADA` contractual antes de activar |
+
+La outbox ya permite reintentar HTTP; RabbitMQ añade almacenamiento intermedio y consumo desacoplado, con el costo de operar broker, permisos, colas, DLQ, métricas y conciliación. Con un solo consumidor y sin una necesidad operativa medida, HTTP recuperable sigue siendo suficiente para la línea base. El broker se justifica como alternativa de entrega diferida, no como requisito para asignar ni como sustituto de la transacción de negocio.
+
+La activación exige comprobar efecto y deduplicación en una sola transacción local del consumidor, ACK posterior al commit, mensajes no enrutables, validación equivalente de payload, reintento transitorio y recuperación de DLQ. Para liberaciones debe existir una confirmación verificable del efecto o una conciliación que conserve el significado de `CONFIRMADA`. También debe probarse el retorno a HTTP sin perder ni duplicar trabajo ya publicado. Las garantías y diferencias del código se conservan en el contrato canónico.
+
+Los eventos de identidad previstos por Seguridad son otra integración y dependen de su contrato pendiente; no son evidencia del uso interno actual. Notificaciones al cliente, GPS u otras ampliaciones no se incorporan para aumentar artificialmente el uso del broker.
+
+### 4.4. Documentación de API y límites del Gateway
+
+Cada servicio contiene su configuración OpenAPI y expone documentación solo si `DOCUMENTACION_HABILITADA` lo permite; el valor predeterminado es `false`. En la configuración inspeccionada, el Gateway enruta APIs de negocio, pero no agrega documentos OpenAPI ni enruta Swagger UI. La clasificación por servicio, funcionalidad y ámbito se define en el [contrato externo §3.7](../integraciones/api-contract.md#37-catálogo-documental-para-swaggeropenapi).
+
+Las APIs públicas usan el Gateway. Las privadas conservan su servidor interno y no se vuelven públicas por aparecer en un catálogo documental. Generar o clasificar OpenAPI es una capacidad de documentación del servicio, no un contenedor nuevo.
+
 ## 5. Propiedad y aislamiento de datos
 
 - Cada microservicio consulta únicamente su propia base lógica. En el entorno local se usan dos bases con una credencial común; el aislamiento por credenciales distintas es una condición del despliegue compartido que debe verificarse, no un hecho comprobado en Compose.
 - Un microservicio no consulta tablas ni esquemas del otro y no existen claves foráneas cruzadas.
 - RabbitMQ transporta copias de información, no transfiere propiedad: Gestión sigue siendo dueña del estado canónico y Operación de jornadas, reservas y proyecciones.
 - Para el curso se puede utilizar un único proyecto de Supabase con dos esquemas aislados. Dos proyectos independientes ofrecen mayor aislamiento, pero también mayor costo operativo.
+- Las migraciones inspeccionadas usan objetos `public`; ubicar ambos servicios en esquemas diferentes exige ajustar y comprobar permisos, referencias y `search_path`. El [modelo de datos §1.4](./modelo-datos.md#14-línea-base-física-y-alcance-de-la-comprobación) describe la línea base física; el diagrama no acredita que esa separación esté desplegada.
 - Gestión de Despachos conserva identificadores externos de repartidor, jornada y reserva, no relaciones JPA hacia tablas de Operación de Reparto.
 - Operación de Reparto puede mantener una proyección mínima de la ruta para lectura móvil, pero Gestión de Despachos conserva la verdad oficial del despacho.
 - Supabase Auth no se utiliza: la autenticación y los roles pertenecen al módulo Seguridad y Usuarios.
 - El Gateway valida la firma y vigencia del token como primera barrera; cada microservicio vuelve a validar el rol, la operación permitida y la propiedad del recurso.
 - Las llamadas internas entre microservicios utilizan credenciales de servicio y no quedan expuestas como rutas públicas del Gateway.
 
-## 6. Flujo candidato de evidencia fotográfica
+## 6. Flujo de evidencia fotográfica
 
 1. El Frontend del Repartidor solicita al Gateway autorización para cargar una evidencia.
 2. Operación de Reparto valida el JWT, el propietario del despacho, la jornada y el tipo esperado.
@@ -181,7 +200,7 @@ Estas limitaciones se registran como trabajo pendiente antes de activar el trans
 6. Operación de Reparto valida la referencia y solicita a Gestión de Despachos la transición correspondiente.
 7. Para visualizarla, un usuario autorizado recibe una URL firmada de corta vigencia.
 
-Si la transición es rechazada, el objeto cargado queda temporalmente sin asociación y puede eliminarse mediante una tarea periódica. Esta propuesta supone Supabase Storage; el mecanismo continúa sujeto a la decisión pendiente de F-03.
+Si la transición es rechazada, el objeto cargado queda temporalmente sin asociación. Operación conserva los metadatos y el ciclo definido en el [contrato de evidencias](../integraciones/api-contract-operacion-reparto.md#32-autorizar-la-carga-de-evidencia); la política de vencimiento permite limpiar cargas no asociadas. El backend incluye configuración y adaptación para Supabase Storage privado. Eso acredita la integración en código, no la existencia del bucket, su política ni la ejecución de la limpieza en el entorno publicado.
 
 ## 7. Organización de repositorios y despliegues
 
@@ -241,9 +260,10 @@ En local, Compose levanta siete servicios: PostgreSQL, RabbitMQ, Seguridad tempo
 | Mensajería interna RabbitMQ | Código integrado y deshabilitado por configuración. Activar únicamente tras cerrar la semántica de confirmación de liberación, la atomicidad de la deduplicación, la detección de mensajes no enrutables, la política de reintentos y DLQ, y la conciliación ante un retorno a HTTP | Cambiar el flag y documentar la nueva topología efectiva solo con evidencia de la activación |
 | Redis | No incluirlo todavía | Incorporarlo si se requiere rate limiting global con varias instancias, caché compartida o coordinación distribuida medida |
 | Base de datos | Un proyecto Supabase con dos esquemas y credenciales aisladas para el curso | Separar proyectos si se necesita aislamiento físico o despliegue realmente independiente |
-| Evidencias | Evaluar Supabase Storage privado con URL firmada | Cambiar si F-03 define otro proveedor o procesamiento especializado |
+| Evidencias | Adaptación a Supabase Storage privado y URL firmada presente en código; comprobar bucket, permisos y ciclo completo por entorno | Cambiar proveedor mediante la misma interfaz y actualizar contrato si cambia el comportamiento |
 | Autenticación | Consumir JWT de Seguridad; no usar Supabase Auth | Cambiar únicamente por acuerdo con Seguridad y Usuarios |
-| Mapas, GPS y optimización | No mostrarlos como contenedores actuales | Incorporarlos cuando entren formalmente al alcance funcional |
+| Mapas administrativos | Capacidad de F-01 en frontend y Gestión, con GeoJSON y PostGIS; sin contenedor externo de mapas | Revisar si se contrata un proveedor externo o se modifica la resolución de cobertura |
+| GPS, navegación y optimización | Fuera del alcance vigente | Incorporarlos cuando exista requisito funcional aprobado |
 
 Redis no se agrega solo por utilizar microservicios; se incorporará únicamente si aparece una necesidad medida de caché compartida, rate limiting distribuido o coordinación entre instancias.
 
@@ -252,3 +272,11 @@ Redis no se agrega solo por utilizar microservicios; se incorporará únicamente
 [cite: 3] [Contrato de Operación §5.4 y proceso de corte](../integraciones/api-contract-operacion-reparto.md#54-gestión-consulta-repartidores-y-jornadas-de-incidencias), con la verificación local registrada en [ES-F03-07](../especificaciones/ES-F03-07-CierreJornada/evidence.md).
 
 [cite: 4] [Backend `develop`, commit `859c5c3`](https://github.com/Taller-SW-Web/G2-Despacho-Backend/tree/859c5c37abd6f9543c70d6c7f456b3d7d651435a): código de mensajería interna, `compose.yaml` y topología de Operación. La integración del código no acredita la activación del broker.
+
+## 10. Correspondencia con IcePanel
+
+El modelo de contenedores debe conservar dos aplicaciones frontend, Gateway, dos servicios, dos persistencias lógicas, Storage privado y el broker opcional. Cada relación indica propósito y protocolo; las de RabbitMQ se distinguen como pendientes de activación. Vercel, Render y Supabase agrupan despliegues previstos, no responsabilidades de negocio. La persistencia de Gestión incluye PostGIS; los mapas administrativos no requieren otro sistema externo.
+
+La comprobación del modelo externo debe verificar propiedad de bases, ausencia de acceso cruzado, HTTP para comandos inmediatos, webhook saliente a Ventas y AMQP solo para los flujos diferidos de §4.3. El contexto y los contenedores conservan los mismos actores y sistemas externos.
+
+**Estado de sincronización:** no se encontró enlace ni exportación de IcePanel en el repositorio. La actualización de esta revisión es Markdown/Mermaid; queda pendiente registrar URL, revisión y fecha del modelo externo cuando se contraste. La comparación de despliegues también requiere la revisión efectiva de cada entorno.

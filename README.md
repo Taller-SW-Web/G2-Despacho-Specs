@@ -4,7 +4,7 @@ Este repositorio reúne las especificaciones, contratos y evidencias de Despacho
 
 El módulo está en implementación y pruebas de integración. El [índice funcional](./funcionalidades/funcionalidad.md) distingue el avance por especificación, las comprobaciones locales y la aceptación pendiente.
 
-RabbitMQ está integrado en las ramas `develop` del backend (`859c5c3`) y del frontend (`1bc5458`), pero permanece deshabilitado por configuración. Es el transporte previsto para las proyecciones del despacho y las liberaciones de capacidad entre Gestión y Operación; mientras tanto esos flujos funcionan por HTTP. La activación, la verificación del broker y las garantías pendientes se describen en el [contrato externo §3.6](./integraciones/api-contract.md#36-mensajería-interna-con-rabbitmq).
+RabbitMQ está integrado en el backend de referencia `859c5c3`, con documentación de la línea frontend `1bc5458`, y está deshabilitado por defecto. Es un transporte opcional para proyecciones del despacho y liberaciones de capacidad entre Gestión y Operación; HTTP sigue siendo la línea base documentada. Su [justificación arquitectónica](./arquitectura/c4-contenedores.md#43-evaluación-del-uso-actual-de-rabbitmq) explica el beneficio y costo frente a HTTP recuperable. La activación, la verificación del broker y las garantías pendientes se describen en el [contrato externo §3.6](./integraciones/api-contract.md#36-mensajería-interna-con-rabbitmq).
 
 ## Backend desplegado: pruebas de integración
 
@@ -23,13 +23,20 @@ Para pruebas locales, seguir las instrucciones de los repositorios de implementa
 | [API de Gestión](./integraciones/api-contract-gestion-despachos.md) | Distritos, geometrías y mapas administrativos (ES-F01-09 a ES-F01-16), zonas, tarifas, programación, incidencias y operaciones internas de Gestión. |
 | [API de Operación](./integraciones/api-contract-operacion-reparto.md) | Reparto, flota, jornadas, evidencias, capacidad y operaciones internas de Operación. |
 | [Contexto](./arquitectura/c4-contexto.md), [contenedores](./arquitectura/c4-contenedores.md) y [modelo de datos](./arquitectura/modelo-datos.md) | Límites del módulo, servicios, broker interno y persistencia. |
-| [Transporte interno RabbitMQ](./arquitectura/c4-contenedores.md#42-transporte-interno-rabbitmq) | Topología, límites síncronos/asíncronos y condiciones de activación. |
+| [Evaluación de RabbitMQ](./arquitectura/c4-contenedores.md#43-evaluación-del-uso-actual-de-rabbitmq) | Justificación de los flujos actuales, alternativas HTTP y condiciones de activación; topología canónica en el contrato externo. |
+| [Clasificación de Swagger/OpenAPI](./integraciones/api-contract.md#37-catálogo-documental-para-swaggeropenapi) | Catálogos por funcionalidad, servicio y ámbito; resultados y límites del contraste estático con el backend. |
 | [API Management del Gateway](./arquitectura/api-management-gateway.md) | Propuesta del próximo hito para autenticación, permisos, límites, red privada, catálogo de rutas y monitoreo. |
 | [Estados del despacho](./arquitectura/diagrama-estados-despacho.md), [macroproceso](./arquitectura/macroproceso-despacho.md) y [glosario](./arquitectura/glosario-dominio.md) | Flujo de negocio, transiciones y términos compartidos. |
 | [Sistema de diseño](./disenio/SYSTEM-DESIGN.md) y [componentes React](./disenio/componentes-react.md) | Referencias de interfaz de las dos aplicaciones. |
 | [Plan del Hito 4](./hitos/Plan_Hito_4_Despacho.md) y [ejecución F-02](./hitos/Plan_Hito_4_F02.md) | Coordinación y evidencia de integración por hito. |
 | [Entrega v0.2.0](./entregas/v0.2.0.md) | Alcance, revisiones del corte y validaciones pendientes. |
 | [Guía SDD](./plantillas/sdd/README.md), [reglas](./AGENTS.md) y [contribución](./CONTRIBUTING.md) | Plantillas y flujo de revisión y entregas. |
+
+## Revisión documental de arquitectura e integraciones
+
+El 06/12/2026 se actualizaron los C4, el modelo de datos y los tres contratos a partir del backend local `859c5c3`. El modelo distingue el esquema resultante de Gestión V1–V13 y Operación V1–V8 de los antecedentes y propuestas. La organización de Swagger queda especificada documentalmente; la conformidad con un OpenAPI generado y el despliegue sigue pendiente, según el [resultado del contraste](./integraciones/api-contract.md#38-resultado-y-cierre-del-contraste-con-openapi).
+
+Los Markdown incluyen criterios de correspondencia con [IcePanel: contexto](./arquitectura/c4-contexto.md#7-correspondencia-con-icepanel), [IcePanel: contenedores](./arquitectura/c4-contenedores.md#10-correspondencia-con-icepanel) y [Lucidchart](./arquitectura/modelo-datos.md#11-correspondencia-con-lucidchart-y-verificación-física). No hay enlaces ni exportaciones de esas herramientas en el repositorio; su sincronización externa no se acredita en esta revisión.
 
 ## Repositorios del módulo
 

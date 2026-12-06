@@ -49,7 +49,7 @@ Despacho no administra pagos, stock, embalaje, cuentas de usuario, navegación G
 - Formato: `application/json; charset=UTF-8`.
 - Campos JSON: `camelCase`.
 - Enumeraciones: `UPPER_SNAKE_CASE`.
-- Fechas y horas: ISO 8601 en UTC.
+- Instantes: ISO 8601 en UTC. Las fechas civiles usan `YYYY-MM-DD`, sin convertirlas en instantes; cada operación declara la zona horaria del día operativo.
 - Importes: número decimal y moneda ISO 4217.
 - Identificadores: cadenas opacas; los clientes no deben inferir información desde ellas.
 
@@ -213,7 +213,7 @@ Campos en `camelCase` y fechas ISO 8601 en UTC:
 | `eventId` | UUID v4 estable. Identifica el hecho y se conserva en cada reentrega. No se renombra a `idEvento`, nombre reservado al webhook de Ventas. |
 | `tipo` | `LIBERACION_CAPACIDAD` o `PROYECCION_DESPACHO`. |
 | `version` | Entero; comienza en `1` y solo aumenta ante un cambio incompatible del sobre. |
-| `claveIdempotencia` | UUID v4 igual a `eventId`. Equivale al encabezado `Idempotency-Key` de REST. |
+| `claveIdempotencia` | UUID v4 igual a `eventId`. Identidad técnica del mensaje; no añade un encabezado obligatorio a las operaciones REST de liberación o proyección, que tienen sus propias reglas de idempotencia. |
 | `ocurridoEn` | Instante de resolución del hecho en el productor. Actualmente se toma del reloj local al publicar, por lo que una republicación puede cambiarlo aunque el `eventId` se conserve. |
 | `datos` | JSON del payload canónico definido en el contrato del proveedor. Para liberación incluye `idReserva` además del cuerpo REST de [Operación §5.2](./api-contract-operacion-reparto.md#52-gestión-libera-una-reserva-en-operación); para proyección usa el cuerpo de [Operación §5.3](./api-contract-operacion-reparto.md#53-gestión-comunica-el-estado-confirmado-a-operación). |
 
@@ -236,6 +236,39 @@ La comprobación de versión y tipo no equivale a la validación REST completa: 
 - Para la recepción en centro, el estado `CONFIRMADA` de [Gestión §5.2.1](./api-contract-gestion-despachos.md#521-confirmar-recepción-en-centro--es-f04-03) significa que la respuesta REST de Operación acreditó `estado=LIBERADA`. El adaptador Rabbit actual marca esa solicitud como confirmada tras el confirm del broker. Esta diferencia debe resolverse antes de activar el transporte; no se rebaja el significado contractual de «Capacidad liberada» [cite: 8].
 
 [cite: 8] [Backend `develop`, commit `859c5c3`](https://github.com/Taller-SW-Web/G2-Despacho-Backend/tree/859c5c37abd6f9543c70d6c7f456b3d7d651435a): configuración de exchanges y colas, publicador, consumidores y adaptadores de transporte. La integración del código no acredita la activación ni la verificación del broker.
+
+### 3.7. Catálogo documental para Swagger/OpenAPI
+
+**Revisión documental: 06/12/2026.** Se contrastaron las rutas declaradas por los controladores y la configuración OpenAPI del backend local `859c5c3`. En ambos servicios, `DOCUMENTACION_HABILITADA=false` deshabilita por defecto `/v3/api-docs` y Swagger UI. Sus clases `ConfiguracionOpenApi` declaran título, versión `v1`, servidor público del Gateway y autenticación Bearer; no definen agrupaciones por funcionalidad. La configuración del Gateway no enruta `/v3/api-docs` ni Swagger UI. Este contraste estático no acredita igualdad con un OpenAPI generado o con el despliegue [cite: 10].
+
+La organización documental distingue dos dimensiones: **servicio proveedor** y **funcionalidad/ámbito**. Los catálogos de [Gestión §2.1](./api-contract-gestion-despachos.md#21-clasificación-por-funcionalidad-y-ámbito) y [Operación §2.1](./api-contract-operacion-reparto.md#21-clasificación-por-funcionalidad-y-ámbito) establecen las etiquetas propuestas para organizar Swagger. Son una especificación documental; las etiquetas y los grupos aún requieren implementación en el backend.
+
+| Ámbito externo | Proveedor efectivo | Funcionalidad | Referencia canónica | Etiqueta propuesta en el OpenAPI de G2 |
+|---|---|---|---|---|
+| Cotización consumida por Marketplace y Chatbot | Gestión | F-01 | [§5.1](#51-solicitar-cotización) | `Gestión · F-01 · Integración · Cotización` |
+| Seguimiento consumido por canales y Ventas | Gestión | RT-04 | [§6.1](#61-consultar-por-identificador-de-pedido) | `Gestión · RT-04 · Integración · Seguimiento` |
+| Creación y cancelación solicitadas por Ventas | Gestión | F-02 | [§7.1](#71-crear-un-despacho-para-un-pedido-listo-para-entrega), [§7.2](#72-cancelar-por-anulación-del-pedido) | `Gestión · F-02 · Integración · Ventas` |
+| Consulta física consumida por G2 | Productos y Ofertas | F-01, F-02 | [§5.2](#52-integración-de-despacho-con-productos-y-ofertas) | No es una operación servida por G2; enlazar al proveedor |
+| Webhook consumido por G2 | Ventas y Postventa | RT-03 | [§7.3](#73-eventos-salientes-hacia-ventas-y-postventa) | No es un endpoint de Gestión; describir como comunicación saliente |
+| Identidad, tokens y claves públicas | Seguridad y Usuarios | Transversal | [§8](#8-integración-con-seguridad-y-usuarios) | Enlazar al proveedor; distinguir el enrutamiento de sesión del Gateway |
+| Mensajería interna | Gestión publica; Operación consume | F-02, F-03, F-04, F-06 | [§3.6](#36-mensajería-interna-con-rabbitmq) | AMQP no se representa como una ruta REST |
+
+Una operación se clasifica una vez en el documento de su servicio. Las integraciones provistas por Gestión conservan aquí su definición canónica; los catálogos de servicio solo las enlazan. La API interna tiene un catálogo separado y un servidor interno: el `servers` público actual no debe usarse para ejecutar `/internal/v1` desde Swagger. Separar la documentación no publica rutas ni cambia permisos.
+
+### 3.8. Resultado y cierre del contraste con OpenAPI
+
+| Aspecto | Resultado de la revisión documental | Comprobación pendiente |
+|---|---|---|
+| Propiedad y rutas | Los catálogos de servicio identifican controladores, ámbitos y excepciones; Gestión conserva la ruta/secuencia administrativa aunque su recurso sea una jornada | Contrastar método y ruta de cada operación con el JSON generado en el perfil real |
+| Esquemas | Hay controladores que reciben `JsonNode` y validan en aplicación; la inferencia automática no describe necesariamente campos, obligatoriedad ni errores por campo | Comparar DTO/validadores con `requestBody`, esquemas y ejemplos del OpenAPI |
+| Seguridad | El esquema global es Bearer; los contratos distinguen JWT humano, scopes externos e identidad técnica interna | Verificar permisos por operación y respuestas `401/403`; el candado global de Swagger no demuestra autorización |
+| Respuestas y cabeceras | Los contratos incluyen errores, `Location`, `Cache-Control`, `ETag`, `If-Match` e idempotencia donde corresponde | Verificar códigos, tipos de contenido, cabeceras y respuestas reales, incluidos `202`, `204`, `409` y `503` |
+| Publicación | Documentación deshabilitada por defecto; no hay agregación OpenAPI configurada en el Gateway inspeccionado | Identificar URL, perfil, fecha y commit de cada OpenAPI antes de declarar conformidad |
+| Proveedores externos | Los acuerdos y revisiones G6/G7 conservan sus estados en §§8 y 11.1 | Contrastar con la revisión normativa del proveedor, sin atribuir a G2 sus operaciones |
+
+Para cerrar la corroboración se registra, por operación, servicio, funcionalidad, método/ruta, referencia canónica, revisión OpenAPI, diferencia y resolución. El registro se incorpora al contrato propietario y se enlaza con la evidencia de la especificación correspondiente. Una diferencia de implementación no modifica por sí sola el requisito acordado. En esta revisión no se ejecutaron servicios, llamadas de negocio ni pruebas de contrato y no se obtuvo un OpenAPI generado; la conformidad integral permanece pendiente.
+
+[cite: 10] [Configuración y controladores del backend `859c5c3`](https://github.com/Taller-SW-Web/G2-Despacho-Backend/tree/859c5c37abd6f9543c70d6c7f456b3d7d651435a): `ConfiguracionOpenApi.java` de ambos servicios, sus `application.yaml`, controladores de `src/main/java` y rutas del Gateway.
 
 ## 4. Matriz de comunicaciones externas
 

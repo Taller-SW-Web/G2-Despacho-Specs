@@ -10,6 +10,34 @@ Aplican las [convenciones compartidas](./api-contract.md#3-convenciones-comunes)
 
 El estado canónico del despacho pertenece a [Gestión de Despachos](./api-contract-gestion-despachos.md). Operación solicita las transiciones y conserva únicamente su proyección confirmada; no modifica la base de Gestión. La identidad humana se resuelve por `sub` contra un perfil local activo y vinculado; no se exige el rol global `REPARTIDOR`.
 
+### 2.1. Clasificación por funcionalidad y ámbito
+
+Catálogo documental para organizar el OpenAPI de **Operación de Reparto y Flota**. Las etiquetas son propuestas; el contraste estático del 06/12/2026 usa el backend `859c5c3` y las condiciones de [Común §§3.7–3.8](./api-contract.md#37-catálogo-documental-para-swaggeropenapi) [cite: 10].
+
+| Etiqueta propuesta | Ámbito / consumidor | Definición canónica | Controladores de referencia |
+|---|---|---|---|
+| `Operación · F-03 · Repartidor · Ruta y entregas` | Público por Gateway / perfil local vinculado | [§3](#3-api-de-f-03-operación-del-repartidor) | `ControladorOperacionCampo`, `ControladorJornadaPropia` (ruta, detalle, pendientes, resumen y cierre propio) |
+| `Operación · F-03 · Evidencias` | Público por Gateway / perfil autorizado o gestor según operación | [§3.2](#32-autorizar-la-carga-de-evidencia), [§3.5](#35-autorizar-la-lectura-de-evidencia) | `ControladorAutorizacionEvidencia`, `ControladorLecturaEvidencia` |
+| `Operación · F-05 · Administración · Repartidores` | Público por Gateway / gestor | [§4.1](#41-repartidores-y-furgonetas) | `ControladorRepartidores` |
+| `Operación · F-05 · Administración · Furgonetas` | Público por Gateway / gestor | [§4.1](#41-repartidores-y-furgonetas) | `ControladorFurgonetas` |
+| `Operación · F-06 · Administración · Jornadas y capacidad` | Público por Gateway / gestor | [§4.2](#42-jornadas-y-monitoreo) | `ControladorJornadas` |
+| `Operación · F-06 · Repartidor · Contexto de jornada` | Público por Gateway / perfil local vinculado | [§4.2](#42-jornadas-y-monitoreo) | `ControladorJornadaPropia`, contexto propio |
+| `Operación · F-06 · Interna · Reservas y transferencias` | Privado / Gestión | [§5.1](#51-gestión-consulta-y-reserva-capacidad-en-operación), [§5.2](#52-gestión-libera-una-reserva-en-operación), [§5.5](#55-gestión-transfiere-una-reserva-en-operación) | `ControladorCapacidadInterna`, reservas, liberaciones y transferencias |
+| `Operación · Transversal · Interna · Proyecciones` | Privado / Gestión | [§5.3](#53-gestión-comunica-el-estado-confirmado-a-operación) | `ControladorCapacidadInterna`, proyección |
+| `Operación · F-04 · Interna · Consulta de incidencias` | Privado / Gestión | [§5.4](#54-gestión-consulta-repartidores-y-jornadas-de-incidencias) | `ControladorConsultaIncidencias` |
+
+El cierre propio tiene una sola definición en §3.6, aunque F-06 aporte el contexto y el cierre local de jornada. El contrato de §4.2 lo referencia; no se crean dos operaciones Swagger para el mismo método y ruta. F-04 consume datos internos de Operación, pero su API administrativa sigue perteneciendo a Gestión.
+
+### 2.2. Resultado del contraste documental
+
+- Se identificaron mappings de producción para las familias de rutas del catálogo. Los nombres de variables de ruta (`{id}` o `{idReserva}`) no son rutas distintas; deben conservar una denominación coherente al generar el OpenAPI.
+- La respuesta sin cuerpo `204` de proyección está declarada en `ControladorCapacidadInterna`. La validación de reserva, liberación y transferencia usa DTO y reglas de aplicación; la coincidencia de ruta por sí sola no demuestra equivalencia de errores, permisos o idempotencia.
+- No se identificó un grupo OpenAPI por funcionalidad en la configuración inspeccionada. Su esquema Bearer global no expresa por sí solo la diferencia entre gestor, perfil local y cliente técnico.
+- El servidor público del Gateway no sirve las rutas internas. La documentación privada debe usar un servidor interno y conservar el aislamiento definido en §5.
+- La corroboración contra un OpenAPI generado y las respuestas del entorno publicado permanece pendiente conforme a Común §3.8.
+
+[cite: 10] [Backend `859c5c3`: código de Operación](https://github.com/Taller-SW-Web/G2-Despacho-Backend/tree/859c5c37abd6f9543c70d6c7f456b3d7d651435a), controladores de `src/main/java`, `ConfiguracionOpenApi.java` y `application.yaml`.
+
 ## 3. API de F-03: operación del repartidor
 
 Todos los recursos requieren un JWT humano con `tipo=acceso`. En las rutas `/repartidor/`, el backend toma el `sub`, resuelve el perfil local de repartidor vinculado y comprueba que esté activo; el cliente no puede elegir otro `idRepartidor`. No se exige un rol global `REPARTIDOR` ni un claim `idRepartidor`. La lectura de evidencia admite también al Gestor conforme a §3.5, sin exigirle perfil de repartidor.

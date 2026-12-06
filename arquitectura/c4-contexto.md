@@ -1,6 +1,6 @@
 # Arquitectura C4: Diagrama de Contexto
 
-> **Estado:** Contexto general alineado con `overview.md` y los tres contratos de `integraciones/`. Los aspectos operativos aún abiertos se indican en la sección 5.
+> **Revisión documental: 06/12/2026.** Contexto alineado con F-01 a F-06 y los tres contratos de `integraciones/`. Se distinguen los intercambios acordados de las verificaciones operativas pendientes (§5). La sincronización con IcePanel se describe en §7.
 
 Este documento presenta el nivel 1 del modelo C4 del Sistema de Despacho y Entrega a Domicilio. Su objetivo es mostrar, sin detalles técnicos de implementación, quiénes utilizan el sistema, con qué sistemas externos se integra y qué información intercambia con cada uno. Los mecanismos de comunicación se alinean con `integraciones/api-contract.md`.
 
@@ -12,8 +12,7 @@ flowchart LR
     classDef sistema fill:#2563EB,color:#FFFFFF,stroke:#1E3A8A,stroke-width:3px
     classDef externo fill:#F8FAFC,color:#0F172A,stroke:#64748B,stroke-width:2px
 
-    GD["Gestor de Despacho<br/>Programa, asigna y resuelve incidencias"]:::persona
-    GF["Gestor de Despacho<br/>Configura flota, jornadas, zonas y tarifas"]:::persona
+    GD["Gestor de Despacho<br/>Administra configuración, flota, jornadas, programación e incidencias"]:::persona
     REP["Repartidor<br/>Ejecuta entregas desde el celular"]:::persona
 
     DESP["Sistema de Despacho y Entrega<br/>Organiza, ejecuta y da seguimiento a la entrega domiciliaria"]:::sistema
@@ -24,15 +23,15 @@ flowchart LR
     PRO["Productos y Ofertas<br/>Dueño del catálogo y datos físicos"]:::externo
     SEG["Seguridad y Usuarios<br/>Dueño de identidades, credenciales y roles"]:::externo
 
-    GD -->|"Administra despachos, asignaciones, seguimiento e incidencias"| DESP
-    GF -->|"Administra zonas, tarifas, repartidores, furgonetas y jornadas"| DESP
+    GD -->|"Configura zonas y mapas administrativos; gestiona flota, jornadas y despachos"| DESP
     REP -->|"Consulta su ruta y registra entregas, fallos y evidencias"| DESP
 
-    MKT <-->|"Consume cotización y seguimiento con token de servicio"| DESP
-    CHT <-->|"Consume cotización y seguimiento con token de servicio"| DESP
-    VEN <-->|"Crea y cancela despachos; recibe eventos de estado"| DESP
-    PRO <-->|"Proporciona peso y dimensiones vigentes por SKU"| DESP
-    SEG -->|"Emite JWT, tokens de servicio, JWKS e identificadores de usuario"| DESP
+    MKT -->|"Solicita cobertura, cotización y seguimiento"| DESP
+    CHT -->|"Solicita cobertura, cotización y seguimiento"| DESP
+    VEN -->|"Solicita creación, cancelación y seguimiento de despachos"| DESP
+    DESP -->|"Notifica estados confirmados mediante webhook HTTPS"| VEN
+    DESP -->|"Consulta peso y dimensiones vigentes por SKU"| PRO
+    DESP -->|"Consume autenticación, tokens de servicio y claves públicas"| SEG
 ```
 
 ## 2. Personas y responsabilidades
@@ -42,6 +41,8 @@ flowchart LR
 | Gestor de Despacho | Decisiones de asignación, reasignación, recepción, reprogramación y cierre | Cola de despachos, capacidad disponible, estado, historial y alertas de incidencias |
 | Gestor de Despacho | Datos de zonas, tarifas, repartidores, furgonetas y jornadas | Ocupación de flota, disponibilidad, conflictos y auditoría de configuración |
 | Repartidor | Inicio del traslado, resultado de la entrega, fotografía, motivo de fallo y cierre de jornada | Ruta ordenada, detalle del destinatario mientras corresponde, confirmaciones y resumen diario |
+
+Las dos filas del Gestor representan capacidades de un mismo actor con rol `GESTOR_DESPACHO`, no roles globales distintos. El repartidor se autoriza por su perfil local activo y vinculado al `sub`, sin exigir un rol global `REPARTIDOR`. Las flechas hacia un proveedor representan el consumo de su capacidad, incluidas sus respuestas; la notificación a Ventas es otra relación porque es una llamada saliente independiente.
 
 ## 3. Sistemas externos e intercambios
 
@@ -61,7 +62,8 @@ flowchart LR
 - Seguridad y Usuarios conserva la propiedad de las identidades, credenciales y roles.
 - Marketplace y Chatbot son canales consumidores; no crean directamente la entidad despacho.
 - No existe integración con Retail dentro del alcance vigente.
-- No se incluyen mapas, navegación, GPS, notificaciones al cliente ni optimización automática de rutas porque no forman parte de F-01 a F-06.
+- F-01 incluye mapas administrativos de distritos y composición de zonas, validación e importación GeoJSON. Estos mapas no resuelven cobertura por coordenadas ni implican integración con un proveedor externo de navegación [cite: 2].
+- Navegación, GPS del repartidor, notificaciones al cliente y optimización automática de rutas permanecen fuera del alcance vigente.
 
 ## 5. Acuerdos externos y aspectos operativos pendientes
 
@@ -81,3 +83,13 @@ Este diagrama responde únicamente a las preguntas **quién usa el sistema** y *
 [cite: 3] [Contrato externo §3.6](../integraciones/api-contract.md#36-mensajería-interna-con-rabbitmq) y [C4 de contenedores](./c4-contenedores.md#42-transporte-interno-rabbitmq).
 
 [cite: 1] [Contrato externo: homologación y precisiones físicas](../integraciones/api-contract.md#111-homologación-física-g2g6-y-precisiones-de-seguimiento). Los acuerdos, su implementación, autorización y E2E tienen estados independientes.
+
+## 7. Correspondencia con IcePanel
+
+La representación de contexto debe contener un sistema Despacho, dos actores (Gestor y Repartidor) y cinco sistemas externos (Marketplace, Chatbot, Ventas y Postventa, Productos y Ofertas, Seguridad y Usuarios), con las responsabilidades e intercambios de §§2–4. Las relaciones con Ventas distinguen solicitudes entrantes y webhook saliente. Los mapas administrativos son una capacidad interna, no otro sistema externo.
+
+La comunicación futura de eventos de usuario de Seguridad conserva el estado pendiente de su contrato; no se presenta como una integración RabbitMQ activa. El broker entre Gestión y Operación se representa únicamente en contenedores.
+
+**Estado de sincronización:** el repositorio no contiene un enlace o exportación de IcePanel. Esta revisión actualiza Mermaid y su descripción; la correspondencia con el modelo externo queda pendiente de contrastar y registrar con URL, revisión y fecha. No se acredita una edición en IcePanel.
+
+[cite: 2] [Gestión §3.1.2: geometrías y mapas administrativos](../integraciones/api-contract-gestion-despachos.md#312-geometrías-y-mapas-administrativos--14112026).

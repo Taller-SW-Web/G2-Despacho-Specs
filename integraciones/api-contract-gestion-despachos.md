@@ -10,6 +10,36 @@ Aplican las [convenciones compartidas](./api-contract.md#3-convenciones-comunes)
 
 El contrato de [Operación de Reparto y Flota](./api-contract-operacion-reparto.md) es la fuente de las operaciones de capacidad, proyecciones, jornadas y evidencia que Gestión consume. No se comparten tablas ni entidades JPA.
 
+### 2.1. Clasificación por funcionalidad y ámbito
+
+Catálogo documental para organizar el OpenAPI de **Gestión de Despachos**. Las etiquetas son propuestas; el contraste estático del 06/12/2026 usa el backend `859c5c3` y las condiciones de [Común §§3.7–3.8](./api-contract.md#37-catálogo-documental-para-swaggeropenapi) [cite: 10].
+
+| Etiqueta propuesta | Ámbito / consumidor | Definición canónica | Controladores de referencia |
+|---|---|---|---|
+| `Gestión · F-01 · Administración · Zonas y tarifas` | Público por Gateway / gestor | [§3.1](#31-zonas-y-tarifas) | `ControladorZonas`, `ControladorTarifas` |
+| `Gestión · F-01 · Administración · Distritos` | Público por Gateway / gestor | [§3.1.1](#311-administración-de-distritos--13112026) | `ControladorDistritos` |
+| `Gestión · F-01 · Administración · Geometrías` | Público por Gateway / gestor | [§3.1.2](#312-geometrías-y-mapas-administrativos--14112026) | `ControladorGeometrias` |
+| `Gestión · F-02 · Administración · Programación y asignación` | Público por Gateway / gestor | [§3.2](#32-programación-y-asignación) | `ControladorProgramacion` (simulación, cola, asignación), `ControladorRutas`, `ControladorReasignacion`, `ControladorAdelanto` |
+| `Gestión · F-04 · Administración · Entregas fallidas` | Público por Gateway / gestor | [§5](#5-api-de-f-04-entregas-fallidas) | `ControladorEntregasFallidas`, `ControladorDetalleIncidencia`, `ControladorRecepcionCentro`, `ControladorReprogramacion`, `ControladorCierreDespacho` |
+| `Gestión · Transversal · Catálogo de motivos` | Público por Gateway / gestor o perfil autorizado | [§4](#4-catálogo-único-de-motivos-de-fallo) | `ControladorCatalogoMotivosFallo`, método público |
+| `Gestión · RT-03 · Administración · Eventos de Ventas` | Público por Gateway / gestor | [Reenvío en §5.3](#53-consultar-el-detalle-de-una-incidencia--es-f04-02) | `ControladorReenvioEventosVentas` |
+| `Gestión · F-01 · Integración · Cotización` | Público por Gateway / Marketplace y Chatbot | [Externo §5.1](./api-contract.md#51-solicitar-cotización) | `ControladorCotizacionReal` |
+| `Gestión · F-02 · Integración · Ventas` | Público por Gateway / Ventas | [Externo §7](./api-contract.md#7-f-02-integración-con-ventas-y-postventa) | `ControladorProgramacion` (creación), `ControladorCancelacion` |
+| `Gestión · RT-04 · Integración · Seguimiento` | Público por Gateway / canales y Ventas | [Externo §6.1](./api-contract.md#61-consultar-por-identificador-de-pedido) | `ControladorSeguimientoPedido` |
+| `Gestión · Transversal · Interna · Transiciones y motivos` | Privado / Operación | [§6](#6-api-interna-provista-por-gestión) | `ControladorTransicionesInternas`, `ControladorCatalogoMotivosFallo`, método interno |
+
+La creación de Ventas y los comandos administrativos comparten controlador, pero no consumidor ni permisos: la clasificación se hace por operación. `ControladorCotizacion` pertenece exclusivamente al perfil `integracion-local`; no es una segunda operación de cotización en el catálogo real.
+
+### 2.2. Diferencias identificadas en la revisión
+
+- La ruta contractual de detalle general `GET /api/v1/despachos/{idDespacho}` de §3.2 no tiene un mapping equivalente en los controladores de producción inspeccionados. `ControladorProgramacion` genera un `Location` con esa ruta al crear, pero eso no implementa su lectura. Se mantiene como operación contractual pendiente de implementación/verificación; no debe mostrarse como disponible. El detalle de incidencia y la ruta administrativa son operaciones diferentes.
+- El catálogo público de §4 admite contractualmente al perfil local autorizado, pero `ConfiguracionSeguridad` de Gestión exige `GESTOR_DESPACHO` para esa ruta en la línea inspeccionada. El repartidor dispone del adaptador de Operación que consume el catálogo interno y filtra motivos. Se registra la diferencia de permisos sin cambiar el contrato ni atribuir equivalencia entre esas dos rutas.
+- Los cuerpos de varias operaciones se reciben como `JsonNode`; los campos y errores definidos en este contrato requieren documentación explícita en OpenAPI y contraste con los validadores, no solo inferencia del controlador.
+- Las rutas administrativas de jornada pertenecen a Gestión y tienen precedencia en el Gateway sobre las demás rutas de jornada de Operación. El nombre del recurso no determina el servicio propietario.
+- Los mappings inspeccionados sustentan la clasificación; la disponibilidad publicada, los esquemas completos, las cabeceras y los permisos efectivos no se acreditan sin el contraste de Común §3.8.
+
+[cite: 10] [Backend `859c5c3`: código de Gestión y Gateway](https://github.com/Taller-SW-Web/G2-Despacho-Backend/tree/859c5c37abd6f9543c70d6c7f456b3d7d651435a), controladores de `src/main/java`, `ConfiguracionOpenApi.java` y `application.yaml`.
+
 ## 3. API administrativa de F-01 y F-02
 
 ### 3.1. Zonas y tarifas
@@ -48,7 +78,7 @@ Ejemplo de tarifa:
 }
 ```
 
-### 3.1.1. Administración de distritos — 13/11/2026
+#### 3.1.1. Administración de distritos — 13/11/2026
 
 Gestión es propietaria del catálogo de Lima Metropolitana y Callao. Todas las operaciones siguientes requieren JWT humano `tipo=acceso` y rol `GESTOR_DESPACHO`, a través del Gateway.
 
@@ -83,7 +113,7 @@ Una asociación nueva o ampliada con distrito inactivo responde `400 DESP_ERROR_
 
 Cotización mantiene el contrato externo: `200` sin cobertura, costo ni plazo, sin consultar Productos ni guardar una cotización. Recepción nueva mantiene `422 DESP_ERROR_SIN_COBERTURA`; una creación ya aceptada se recupera antes de reevaluar cobertura. Despachos existentes y reprogramaciones mantienen sus reglas. Reactivar recupera únicamente la cobertura cuya zona siga activa, sin activar zonas ni crear tarifas. Los simuladores seleccionan exclusivamente cobertura de distritos activos.
 
-### 3.1.2. Geometrías y mapas administrativos — 14/11/2026
+#### 3.1.2. Geometrías y mapas administrativos — 14/11/2026
 
 Estas operaciones requieren JWT humano `tipo=acceso`, rol `GESTOR_DESPACHO` y acceso por Gateway. Importar no altera identidad, estado, asociaciones, tarifas ni resolución de cotización. La geometría vigente permanece en `distrito.geom`.
 
@@ -129,7 +159,7 @@ Aplican `401/403`, Problem Details y errores internos de persistencia sin acepta
 |---|---|---|---|
 | `POST` | `/api/v1/despachos/simulaciones` | `GESTOR_DESPACHO` | Crear un despacho de prueba |
 | `GET` | `/api/v1/despachos/pendientes` | `GESTOR_DESPACHO` | Consultar cola paginada |
-| `GET` | `/api/v1/despachos/{idDespacho}` | `GESTOR_DESPACHO` | Consultar detalle e historial |
+| `GET` | `/api/v1/despachos/{idDespacho}` | `GESTOR_DESPACHO` | Consultar detalle e historial; mapping no encontrado en la revisión local, véase §2.2 |
 | `POST` | `/api/v1/despachos/{idDespacho}/asignacion` | `GESTOR_DESPACHO` | Asignar a un repartidor |
 | `POST` | `/api/v1/despachos/{idDespacho}/adelanto` | `GESTOR_DESPACHO` | Adelantar un pendiente futuro a hoy, sin asignarlo |
 | `POST` | `/api/v1/despachos/{idDespacho}/reasignacion` | `GESTOR_DESPACHO` | Cambiar repartidor antes del traslado |

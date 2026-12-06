@@ -277,7 +277,7 @@ Actualización G2–G6 del 04/11/2026: H-G2-01/02/03 están homologados desde el
 
 ### 8.2. Convenciones de API
 
-- JSON en `camelCase`, enumeraciones en `UPPER_SNAKE_CASE` y fechas ISO 8601 en UTC.
+- JSON en `camelCase`, enumeraciones en `UPPER_SNAKE_CASE` e instantes ISO 8601 en UTC. Las fechas civiles se expresan como `YYYY-MM-DD`; el contrato de cada operación fija su día operativo.
 - Estructura común de errores definida en `integraciones/api-contract.md`.
 - Listados paginados; operaciones de cambio de estado idempotentes y protegidas con bloqueo optimista.
 - `Idempotency-Key` es obligatorio como UUID v4 de hasta 128 caracteres en la creación y cancelación solicitadas por Ventas.
@@ -295,13 +295,13 @@ Actualización G2–G6 del 04/11/2026: H-G2-01/02/03 están homologados desde el
 
 | Capa | Tecnología |
 |---|---|
-| Backend | Java 21, Spring Boot 4.1.3, Maven, Spring Web MVC, Spring Data JPA con Hibernate, Spring Security con JWT, Bean Validation, Lombok |
+| Backend | Java 21, Spring Boot 4.1.3, Maven, Spring Web MVC, acceso JDBC y Spring Data JPA con Hibernate, Spring Security con JWT, Bean Validation, Lombok |
 | Frontend | React 19 con Vite y Mantine; dependencias en `arquitectura/stack-frontend.md` |
 | Mensajería interna | RabbitMQ integrado y pendiente de activación; detalles en `integraciones/api-contract.md` §3.6 |
-| Base de datos | Dos bases lógicas PostgreSQL separadas en Supabase |
+| Base de datos | Dos persistencias lógicas PostgreSQL separadas; Gestión requiere PostGIS. Supabase como proveedor previsto; esquema y comprobaciones en el [modelo de datos](./arquitectura/modelo-datos.md#14-línea-base-física-y-alcance-de-la-comprobación) |
 | Evidencias | Almacenamiento de objetos privado con URL firmadas; compresión en cliente y eliminación de EXIF |
 | Pruebas | JUnit 5, Mockito, Spring Boot Test y Testcontainers |
-| Documentación de API | Swagger UI desde el backend desplegado |
+| Documentación de API | OpenAPI y Swagger UI por servicio, deshabilitados por defecto con `DOCUMENTACION_HABILITADA=false`; clasificación y contraste en [contrato externo §§3.7–3.8](./integraciones/api-contract.md#37-catálogo-documental-para-swaggeropenapi) |
 | Diseño | Figma |
 
 ---
@@ -323,8 +323,10 @@ No quedan decisiones funcionales pendientes con Ventas y Postventa. El acuerdo c
 - Acordar quién construye el componente común de la sección 6 (máquina de estados, historial, eventos y consulta de seguimiento), que las demás funcionalidades reutilizan.
 - Mantener `integraciones/api-contract.md` sincronizado con las funcionalidades, el modelo de datos y los acuerdos de integración.
 - Mantener sincronizados el contrato, el modelo de datos y las proyecciones entre los dos microservicios.
+- Revisión documental del 06/12/2026: C4 y catálogo físico contrastados con backend `859c5c3`, Gestión V1–V13 y Operación V1–V8. La clasificación de API por servicio, funcionalidad y ámbito queda documentada; falta corroborarla con un OpenAPI generado. La sincronización con IcePanel/Lucidchart y el estado físico desplegado requieren sus referencias y comprobaciones propias; el [README](./README.md#revisión-documental-de-arquitectura-e-integraciones) enlaza el detalle.
 - Actualizar el skill `.agent/skills/despacho-context`, el `README.md` y las historias de usuario afectadas.
 - Antes de activar RabbitMQ: cerrar la distinción entre publicación aceptada y liberación efectiva, hacer atómica la deduplicación con el efecto de dominio, detectar mensajes no enrutables y definir reintentos, DLQ y conciliación del retorno a HTTP [cite: 3].
+- Conservar RabbitMQ como alternativa para proyecciones y liberaciones diferidas de las funcionalidades existentes; HTTP recuperable sigue siendo suficiente como línea base. La [evaluación arquitectónica](./arquitectura/c4-contenedores.md#43-evaluación-del-uso-actual-de-rabbitmq) justifica ese alcance sin crear funcionalidades adicionales.
 
 ---
 
