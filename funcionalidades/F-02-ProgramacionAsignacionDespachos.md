@@ -1,7 +1,7 @@
 # Especificación F-02: Programación y Asignación de Despachos
 
 **Responsable:** Tarqui  
-**Estado:** Implementación local parcial; integración real y aceptación pendientes
+**Estado:** Backend implementado; regresión local aprobada (329 Gestión, 154 Operación y 45 Gateway). Recorrido conjunto, integración externa y aceptación integral según registro de evidencia.
 **Actor principal:** Gestor de Despacho  
 **Lineamientos del curso:** Generación de solicitud de despacho a partir de un pedido; Asignación de despacho a operador/repartidor  
 
@@ -12,6 +12,8 @@
 **Continuación del 05/11/2026:** se habilitan consulta de rutas, reordenamiento limitado a fotografías continuas y reasignación con recuperación del comando original; se corrige el enrutamiento de programación en el perfil publicado del Gateway. El [registro de continuación](../hitos/Plan_Hito_4_F02.md#8-continuación-rutas-y-reasignación-seguras) conserva explícitamente pendientes G6, identidad interna, huecos históricos y aceptación en nube.
 
 ## 1. Contexto
+
+**Actualización 09/12/2026:** [registro de trazabilidad y ejecución](../especificaciones/ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Se incorpora detalle administrativo y continuidad estricta del orden operativo, sin reescribir posiciones históricas. La política aprobada calcula días de lunes a viernes, sin feriados ni hora de corte, con fecha de Lima. Los resultados y bloqueos de noviembre anteriores son antecedentes, no el estado actual del backend [cite: 2].
 
 Todos los pedidos de la tienda se preparan en un único centro de despacho. Cuando un pedido ya fue pagado y su paquete está sellado en ese centro, el módulo de Ventas y Postventa, dueño de la entidad pedido, solicita a Despacho su entrega a domicilio. A partir de esa solicitud nace el despacho, entidad cuyo dueño es este módulo, en estado `PENDIENTE_ASIGNACION` ("En centro de despacho").
 
@@ -40,7 +42,7 @@ Esta funcionalidad incluye:
 
 - Las operaciones del panel requieren un token JWT con rol `GESTOR_DESPACHO`.
 - La recepción y la cancelación desde Ventas y Postventa requieren un token de servicio de `modulo-ventas` con `despachos:crear` o `despachos:cancelar`, respectivamente.
-- Una solicitud de despacho corresponde a un pedido pagado, preparado y listo para entrega, e incluye: identificador de pedido, destinatario, destino y las líneas del pedido con `sku` y `cantidad`. Las coordenadas y el código postal son opcionales. Ventas y Postventa no envía peso, volumen, cantidad de paquetes ni fecha comprometida: antes de persistir el despacho, Despacho consulta los datos físicos vigentes de cada SKU ante Productos y Ofertas, calcula `pesoTotalKg` y `volumenTotalM3`, registra internamente `cantidadPaquetes = 1` y calcula `fechaProgramada` a partir de la zona, el plazo aplicable y el calendario operativo. Si Productos y Ofertas no está disponible o faltan datos físicos válidos, no se crea el despacho.
+- Una solicitud de despacho corresponde a un pedido pagado, preparado y listo para entrega, e incluye: identificador de pedido, destinatario, destino y las líneas del pedido con `sku` y `cantidad`. Las coordenadas y el código postal son opcionales. Ventas y Postventa no envía peso, volumen, cantidad de paquetes ni fecha comprometida: Despacho calcula carga, un paquete lógico y fecha. Con respaldo temporal deshabilitado, la indisponibilidad o ausencia de perfiles físicos válidos rechaza sin crear despacho. La contingencia habilitada explícitamente sigue únicamente las excepciones del contrato externo §5.2.2 y ES-F02-01 CA-14; no acredita validación real con G6.
 - No se exige cotización previa ni se usa `cotizaciones` como fuente física. Las reglas homologadas de lote, límite de 100 SKU únicos y estados se definen en el [contrato externo §§5.2 y 7.1](../integraciones/api-contract.md#52-integración-de-despacho-con-productos-y-ofertas); §11.1 registra H-G2-01/02/03 cerrados y las precisiones D-G2-01/02 [cite: 1].
 - Al crear un despacho nuevo, el destino debe estar cubierto por una zona activa de F-01. Los despachos existentes conservan la zona registrada y pueden continuar su ciclo o ser reprogramados aunque posteriormente esa zona sea desactivada.
 - Solo se asignan despachos en `PENDIENTE_ASIGNACION` cuya fecha de entrega programada sea igual o anterior a la fecha actual. Los futuros permanecen sin asignación hasta su fecha, salvo adelanto explícito y auditado a hoy según [ES-F02-09](../especificaciones/ES-F02-09-AdelantarDespachoHoy/spec.md).
@@ -66,7 +68,7 @@ Esta funcionalidad incluye:
 - Una solicitud repetida para el mismo pedido no crea un segundo despacho y responde de forma idempotente.
 - Una generación de prueba crea un despacho simulado en `PENDIENTE_ASIGNACION` disponible de inmediato en la cola.
 - Una asignación válida cambia el estado a `ASIGNADO`, registra repartidor, jornada, observaciones y secuencia, reflejándose en la ocupación calculada por F-06.
-- Un reordenamiento exitoso actualiza la secuencia de entrega sin huecos ni posiciones duplicadas.
+- Un reordenamiento exitoso actualiza el orden operativo `1..N` sin huecos ni posiciones duplicadas. Los espacios persistidos y el historial son distintos del ordinal visible: retirar una parada cambia la fotografía, pero no reescribe posiciones históricas de paradas iniciadas/cerradas. Dentro de la misma fotografía, estas paradas no pueden moverse.
 - Una reasignación válida transfiere el despacho al final de la ruta del nuevo repartidor, actualiza las capacidades en F-06 y registra el motivo.
 - Una cancelación válida cambia el estado a `CANCELADO` y libera la reserva de capacidad del repartidor si el despacho estaba asignado.
 - Toda operación queda auditada con fecha en UTC, usuario o sistema origen, despacho, estado anterior, estado nuevo y observaciones.
@@ -360,3 +362,5 @@ La funcionalidad se considera completa cuando:
 - La evidencia de pruebas puede trazarse hacia cada criterio de aceptación.
 
 [cite: 1] [Contrato externo: homologación y precisiones G2–G6](../integraciones/api-contract.md#111-homologación-física-g2g6-y-precisiones-de-seguimiento). Actualización documental del 04/11/2026: H y semántica D cerrados, proveedor fusionado; sincronización normativa, implementación G2, autorización G7 y E2E tienen seguimiento independiente.
+
+[cite: 2] Decisiones del usuario del 09/12/2026: continuidad estricta mediante orden operativo separado y calendario lunes a viernes; ejecución y limitaciones en el registro de F-02 enlazado arriba.

@@ -4,7 +4,7 @@
 
 **Responsable:** Tarqui.
 
-**Estado:** Implementación local del modal y barras verificada con API simulada el 05/11/2026; integración real y aceptación pendientes (EV-04).
+**Estado:** Backend y consumidor implementados; comprobaciones backend en [registro F-02](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). EV-04 conserva su alcance de UI simulada; aceptación publicada pendiente.
 
 **Actor principal:** Gestor de Despacho (aplicación web administrativa).
 

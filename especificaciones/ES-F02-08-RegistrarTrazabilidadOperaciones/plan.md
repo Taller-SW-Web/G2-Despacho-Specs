@@ -2,7 +2,7 @@
 
 **Responsable:** Tarqui.
 
-**Estado:** Plan técnico documental preparado el 16/10/2026; implementación y verificación pendientes.
+**Estado:** Escritores existentes y consulta administrativa implementados; no se crea otro historial. Componentes previstos inferiores son antecedentes. Código y comprobaciones actuales: [registro F-02](./evidencia/cierre-20261209.md).
 
 **UI:** No aplica; captura interna transaccional y exposición en detalle de despacho.
 

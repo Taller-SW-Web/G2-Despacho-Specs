@@ -2,7 +2,7 @@
 
 **Responsable:** Tarqui.
 
-**Estado:** Plan técnico documental preparado el 16/10/2026; implementación y verificación pendientes.
+**Estado:** Backend implementado; componentes previstos inferiores son antecedentes. Código y comprobaciones actuales: [registro F-02](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). El detalle administrativo se define en Gestión §3.2.4.
 
 **UI:** Aplica; página `/programacion`.
 

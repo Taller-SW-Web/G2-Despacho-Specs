@@ -32,7 +32,7 @@ La creación de Ventas y los comandos administrativos comparten controlador, per
 
 ### 2.2. Diferencias identificadas en la revisión
 
-- La ruta contractual de detalle general `GET /api/v1/despachos/{idDespacho}` de §3.2 no tiene un mapping equivalente en los controladores de producción inspeccionados. `ControladorProgramacion` genera un `Location` con esa ruta al crear, pero eso no implementa su lectura. Se mantiene como operación contractual pendiente de implementación/verificación; no debe mostrarse como disponible. El detalle de incidencia y la ruta administrativa son operaciones diferentes.
+- El detalle general de §3.2.4 se implementa en el incremento local del 09/12/2026 mediante `ControladorDetalleDespacho` y `ConsultaDetalleDespacho`. La observación del 06/12 sobre el mapping ausente queda como antecedente resuelto en código; publicación y aceptación pendientes.
 - El catálogo público de §4 admite contractualmente al perfil local autorizado, pero `ConfiguracionSeguridad` de Gestión exige `GESTOR_DESPACHO` para esa ruta en la línea inspeccionada. El repartidor dispone del adaptador de Operación que consume el catálogo interno y filtra motivos. Se registra la diferencia de permisos sin cambiar el contrato ni atribuir equivalencia entre esas dos rutas.
 - Los cuerpos de varias operaciones se reciben como `JsonNode`; los campos y errores definidos en este contrato requieren documentación explícita en OpenAPI y contraste con los validadores, no solo inferencia del controlador.
 - Las rutas administrativas de jornada pertenecen a Gestión y tienen precedencia en el Gateway sobre las demás rutas de jornada de Operación. El nombre del recurso no determina el servicio propietario.
@@ -159,7 +159,7 @@ Aplican `401/403`, Problem Details y errores internos de persistencia sin acepta
 |---|---|---|---|
 | `POST` | `/api/v1/despachos/simulaciones` | `GESTOR_DESPACHO` | Crear un despacho de prueba |
 | `GET` | `/api/v1/despachos/pendientes` | `GESTOR_DESPACHO` | Consultar cola paginada |
-| `GET` | `/api/v1/despachos/{idDespacho}` | `GESTOR_DESPACHO` | Consultar detalle e historial; mapping no encontrado en la revisión local, véase §2.2 |
+| `GET` | `/api/v1/despachos/{idDespacho}` | `GESTOR_DESPACHO` | Consultar detalle e historial administrativos, sin exigir incidencia |
 | `POST` | `/api/v1/despachos/{idDespacho}/asignacion` | `GESTOR_DESPACHO` | Asignar a un repartidor |
 | `POST` | `/api/v1/despachos/{idDespacho}/adelanto` | `GESTOR_DESPACHO` | Adelantar un pendiente futuro a hoy, sin asignarlo |
 | `POST` | `/api/v1/despachos/{idDespacho}/reasignacion` | `GESTOR_DESPACHO` | Cambiar repartidor antes del traslado |
@@ -209,16 +209,16 @@ El filtro `tipoIntento` de la cola admite `TODOS`, `PRIMER_INTENTO` y `REINTENTO
 
 #### 3.2.1. Consulta de ruta y transporte de secuencia
 
-Precisión de transporte contrastada con `ControladorRutas` y `RutasHttpTests`; no resuelve la aclaración funcional sobre huecos históricos.
+Precisión de transporte contrastada con `ControladorRutas` y `RutasHttpTests`. Decisión del usuario del 09/12/2026: continuidad estricta del orden operativo, separado de los espacios persistidos.
 
 - El GET de ruta no admite parámetros. Responde `200`, `Cache-Control: no-store`, `ETag` y cuerpo con `idJornada`, `estadoJornada`, `despachos`, `versionRuta` y `consultadoEn` UTC. `versionRuta` conserva el valor fuerte de ETag, incluidas las comillas: 64 caracteres hexadecimales minúsculos entre comillas. No es la versión numérica de un despacho.
-- Cada parada incluye `idDespacho`, `codigoOperativo`, `codigoRastreoInterno`, `estado`, `posicion`, `version` (entero positivo), `destinatario`, `direccion`, `pesoKg`, `volumenM3`, `cantidadPaquetes`, `actualizadoEn` UTC, `idPedido`, `idRepartidor`, `reasignacionEnProceso` y `cancelacionEnProceso`. La lista se entrega ordenada por posición; un cancelado se retira de la consulta sin borrar su posición histórica persistida.
+- Cada parada incluye `idDespacho`, `codigoOperativo`, `codigoRastreoInterno`, `estado`, `posicion`, `version` (entero positivo), `destinatario`, `direccion`, `pesoKg`, `volumenM3`, `cantidadPaquetes`, `actualizadoEn` UTC, `idPedido`, `idRepartidor`, `reasignacionEnProceso` y `cancelacionEnProceso`. `posicion` es el ordinal operativo continuo `1..N` de la fotografía vigente. Un cancelado se retira sin borrar su espacio histórico persistido. Una retirada puede cambiar ordinales visibles, pero no constituye un reordenamiento manual ni reescribe el historial.
 - El PUT de secuencia recibe el cuerpo ya definido arriba, sin parámetros, y requiere `If-Match` con la `versionRuta` original e `Idempotency-Key` UUID v4. Incluye todas las paradas de la fotografía, también las no movibles en sus posiciones originales. Máximo 1000 entradas; posiciones positivas hasta 32767.
 - Una repetición exacta del mismo ejecutor, clave, jornada, versión y cuerpo devuelve el primer resultado persistido aunque el proveedor operativo ya no responda. Cambiar contenido con esa clave responde `409`. No renovar automáticamente la versión ni generar otra clave para recuperar una respuesta perdida.
 - `200` devuelve la ruta resultante con la misma forma del GET. `400 DESP_ERROR_SECUENCIA_INVALIDA` por IDs/posiciones inválidos; `409 DESP_ERROR_RUTA_DESACTUALIZADA` por versión obsoleta o jornada no activa; `409 DESP_ERROR_ESTADO_INCOMPATIBLE` al mover una parada iniciada/cerrada. Operaciones cercadas por reasignación/cancelación pueden rechazar con `409`; jornada desconocida o proveedor no disponible, `503 DESP_ERROR_OPERACION_NO_DISPONIBLE`. Token ausente/no aceptado: `401`; identidad humana sin rol: `403`.
 - El Gateway debe dirigir estas dos rutas de jornada a Gestión **antes** de `/api/v1/jornadas/**` de Operación, también en el perfil publicado. Permite `If-Match`/`Idempotency-Key` en CORS y expone ETag.
 
-**Alcance seguro mientras se aclaran huecos:** el consumidor permite reordenar únicamente fotografías continuas `1..N`, sin mover paradas cuyo estado no sea `ASIGNADO`, y bloquea edición ante comandos pendientes. Una ruta con huecos sigue consultable, pero no se compacta ni se envía su reordenamiento desde la UI. Se conserva el pendiente entre ES-F02-05 (continuidad) y la implementación que permuta espacios históricos; esta precisión no modifica sus criterios de aceptación ni acredita su cierre.
+**Continuidad estricta y conservación histórica:** el PUT exige una permutación exacta `1..N`, aunque los espacios persistidos tengan huecos. Se traduce el ordinal solicitado al espacio persistido correspondiente. Las paradas no `ASIGNADO` mantienen su ordinal dentro de la misma fotografía y su espacio persistido; no se modifica su versión. El ETag protege también cambios de composición, estado y espacios. El consumidor conserva el comando original ante resultado incierto y consulta nuevamente tras cancelación/reasignación. Operación presenta también un ordinal continuo en la lista de ruta propia; las proyecciones internas conservan los espacios para ordenar, sin confundirlos con el ordinal público.
 
 #### 3.2.2. Transporte de reasignación y recuperación
 
@@ -237,6 +237,14 @@ Precisión de transporte contrastada con `ControladorRutas` y `RutasHttpTests`; 
 - Persistencia atómica de fecha, versión, respuesta idempotente y auditoría `ADELANTO_PROGRAMACION` con actor, motivo, fecha anterior/nueva y momento. No es una transición de estado, no cuenta como reprogramación F-04 ni consume intentos. No reserva/libera capacidad, no asigna jornada/repartidor y no emite eventos a Ventas ni proyecciones a Operación. No modifica eventos ya pendientes. La asignación posterior conserva las validaciones y los eventos existentes, que incluyen la fecha actualizada.
 - Formato/cabeceras/motivo inválidos: `400 DESP_ERROR_CAMPOS_INVALIDOS`; desconocido: `404 DESP_ERROR_DESPACHO_NO_ENCONTRADO`; versión obsoleta: `409 DESP_ERROR_DESPACHO_DESACTUALIZADO`; estado incompatible: `409 DESP_ERROR_ESTADO_INCOMPATIBLE`; fecha de hoy/pasada: `409 DESP_ERROR_ADELANTO_NO_APLICABLE`; operación pendiente: `409 DESP_ERROR_OPERACION_EN_PROCESO`. Aplican `401/403` comunes.
 - Ante timeout, `5xx` o respuesta no verificable, conservar el comando original y ofrecer recuperación explícita con la misma clave, versión y motivo. No generar automáticamente otro comando. El cliente valida identidad, estado, fechas, motivo y versión antes de notificar éxito y vuelve a consultar cola e indicadores.
+
+#### 3.2.4. Detalle administrativo del despacho
+
+- `GET /api/v1/despachos/{idDespacho}`, JWT humano con `GESTOR_DESPACHO`. No admite parámetros de consulta. No requiere incidencia, jornada activa ni disponibilidad de Operación o Productos.
+- `200`, `Cache-Control: no-store`: objeto `{ "despacho": { ... }, "historial": [ ... ] }`. `despacho` contiene `idDespacho`, `codigoOperativo`, `codigoRastreoInterno`, `idPedido`, `estado`, `version`, `esSimulacion`, `idZona`, `nombreZona`, `fechaProgramada`, `destinatario`, `telefono`, `direccion`, `referencia`, `distrito`, `codigoPostal`, `pesoKg`, `volumenM3`, `cantidadPaquetes`, `numeroIntentos`, `idRepartidor`, `idJornada`, `observacionAsignacion`, `creadoEn` y `actualizadoEn`. Referencias no asignadas y campos opcionales pueden ser nulos.
+- `historial` está ordenado por `registradoEn`, después por `id`, y contiene `id`, `tipoOperacion`, `estadoAnterior`, `estadoNuevo`, `funcionalidadOrigen`, `ejecutorTipo`, `ejecutorId`, `origen`, `motivoCodigo`, `observaciones` y `registradoEn`. No publica payloads internos, claves de idempotencia, credenciales ni URLs de evidencia.
+- Datos e historial se leen en una fotografía consistente y sin efectos de negocio. El gestor puede recibir datos personales para operar; no es el seguimiento reducido de los canales.
+- UUID desconocido o malformado: `404 DESP_ERROR_DESPACHO_NO_ENCONTRADO`; parámetros adicionales: `400 DESP_ERROR_CAMPOS_INVALIDOS`; aplican `401/403` comunes.
 
 ## 4. Catálogo único de motivos de fallo
 

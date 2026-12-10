@@ -60,6 +60,8 @@ Los comandos que cambian estado requieren `Idempotency-Key` UUID v4. La misma cl
 
 ### 3.1. Consultar ruta, detalle y resumen
 
+**Orden operativo aprobado el 09/12/2026:** en la lista de ruta propia, `secuenciaRuta` es el ordinal continuo `1..N` de la fotografía vigente, ordenada por los espacios recibidos desde Gestión. Retirar una parada no reescribe sus proyecciones ni el historial. El detalle individual conserva el espacio persistido de la proyección; no se utiliza para construir posiciones del PUT administrativo. La definición de reordenamiento pertenece únicamente a Gestión §3.2.1.
+
 `GET /api/v1/repartidor/mi-ruta` devuelve la jornada activa de hoy en `America/Bogota`. Si no hay jornada activa, responde `200` con `idJornada: null`, `estadoOperativo: "FUERA_DE_TURNO"` y `despachos: []`. La lista respeta la secuencia de F-02.
 
 ```json

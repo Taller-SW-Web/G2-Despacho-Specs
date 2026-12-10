@@ -2,6 +2,8 @@
 
 ## 1. Contexto y alcance
 
+Estado backend y regresión del incremento: [registro F-02 del 09/12/2026](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). La aceptación del consumidor y del entorno publicado se registra por separado.
+
 Aprovechar disponibilidad imprevista de repartidores adelantando individualmente un pendiente futuro a hoy, sin asignarlo automáticamente. Funcionalidad padre: [F-02](../../funcionalidades/F-02-ProgramacionAsignacionDespachos.md), RF-06 y CA-13. Servicio propietario: Gestión. Actor: `GESTOR_DESPACHO`.
 
 La operación y su transporte se definen únicamente en [Gestión §3.2.3](../../integraciones/api-contract-gestion-despachos.md#323-adelantar-un-despacho-a-hoy) [cite: 1]. Plan, UI, tareas y resultados: [plan](./plan.md), [ui](./ui.md), [tasks](./tasks.md), [evidence](./evidence.md).

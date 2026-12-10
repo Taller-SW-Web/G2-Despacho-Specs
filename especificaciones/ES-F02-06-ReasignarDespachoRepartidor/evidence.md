@@ -1,10 +1,10 @@
 # Evidencia de ES-F02-06: Reasignar despacho a otro repartidor
 
-**Estado:** Consumidor de reasignación verificado localmente con API simulada; persistencia, servicios publicados y aceptación pendientes.
+**Estado actual:** Transferencia persistente implementada; [trazabilidad y ejecución backend del 09/12/2026](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Los registros inferiores son antecedentes; aceptación publicada pendiente.
 
 **Responsable de verificación:** Tarqui.
 
-**Última verificación funcional:** 05/11/2026, consumidor con API simulada y Chromium; integración persistente pendiente.
+**Última verificación backend:** 09/12/2026, regresión persistente de transferencia en el registro común. El consumidor del 05/11 mantiene su alcance histórico con API simulada.
 
 ## 1. Versión y entorno verificados
 

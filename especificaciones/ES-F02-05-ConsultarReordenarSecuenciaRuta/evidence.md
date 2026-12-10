@@ -1,10 +1,10 @@
 # Evidencia de ES-F02-05: Consultar y reordenar la secuencia de ruta
 
-**Estado:** Consulta y subconjunto seguro de reordenamiento verificados localmente con API simulada; integración real y aclaración de huecos pendientes.
+**Estado actual:** Continuidad estricta aprobada e implementada; [trazabilidad y ejecución backend del 09/12/2026](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Los registros inferiores sobre huecos corresponden al alcance anterior; aceptación publicada pendiente.
 
 **Responsable de verificación:** Tarqui.
 
-**Última verificación funcional:** 05/11/2026, consumidor con API simulada y Chromium; integración persistente pendiente.
+**Última verificación backend:** 09/12/2026, suites y recorrido local con persistencia y servicios G2 reales en el registro común. El consumidor del 05/11 mantiene su alcance histórico.
 
 ## 1. Versión y entorno verificados
 

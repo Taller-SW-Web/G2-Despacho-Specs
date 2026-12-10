@@ -2,7 +2,7 @@
 
 **Responsable de coordinación:** Tarqui.
 
-**Estado:** Implementación local con validación estricta incorporada; homologación y regresión PostgreSQL pendientes.
+**Estado:** Backend implementado. [Conciliación por criterio y verificación actual](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Las listas originales inferiores son históricas; no se marcan tareas de integración externa sin evidencia.
 
 **Avance 30/10/2026:** `ProductosProgramacionHttp` y recepción cubren validación del lote, clasificación, fechas/estado y límite de SKU. Cinco pruebas específicas aprobadas con HTTP controlado/dobles; la tabla histórica inferior no equivale a tareas inexistentes ni a aceptación final. CA-09 mantiene BORRADOR bloqueado hasta homologación. Detalle y bloqueo Docker en [evidence.md](./evidence.md).
 

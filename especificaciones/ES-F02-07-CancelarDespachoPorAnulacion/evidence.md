@@ -1,10 +1,10 @@
 # Evidencia de ES-F02-07: Cancelar despacho por anulación del pedido
 
-**Estado:** Pendiente de implementación y verificación funcional.
+**Estado actual:** Cancelación persistente implementada; [trazabilidad y ejecución del 09/12/2026](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). La matriz original inferior es histórica; Ventas real y aceptación pendientes.
 
 **Responsable de verificación:** Tarqui.
 
-**Última verificación funcional:** No ejecutada.
+**Última verificación backend:** 09/12/2026, suites y recorrido local en el registro común. Ventas real no ejecutado.
 
 ## 1. Versión y entorno verificados
 

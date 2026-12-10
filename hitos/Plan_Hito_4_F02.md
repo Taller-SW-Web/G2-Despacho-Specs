@@ -4,6 +4,8 @@
 
 **Fecha de preparación:** 05/11/2026.
 
+**Seguimiento posterior del 09/12/2026:** backend actualizado y suites/recorrido local verificados en el [registro actual de F-02](../especificaciones/ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Este plan conserva el alcance histórico del Hito 4; sus bloqueos resueltos no representan el estado actual y sus pendientes de nube no se cierran por pruebas locales.
+
 **Estado:** Ejecución local parcial iniciada el 05/11; integración publicada y aceptación pendientes.
 **Entrega objetivo:** 07/11/2026, según el README documental. Confirmar el alcance con el profesor conforme al plan general [cite: 1].
 

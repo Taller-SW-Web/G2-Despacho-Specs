@@ -4,8 +4,8 @@ Este documento reúne las áreas funcionales del **Módulo de Despacho y Entrega
 
 | ID | Funcionalidad | Descripción breve | Responsable | Estado | Especificación |
 |---|---|---|---|---|---|
-| **F-01** | Gestión de zonas geográficas y cotización | Define cobertura, tarifas, cotizaciones y mapas administrativos. | Valqui | Backend, distritos y geometrías verificados localmente al 14/11; G6/G7 publicados, calendario operativo y aceptación pendientes | [Ver especificación](./F-01-Gestor_ZonasGeograficas.md) |
-| **F-02** | Programación y asignación de despachos | Recibe solicitudes y asigna despachos con jornada y secuencia. | Tarqui | Implementación local parcial; barras verificadas con API simulada al 05/11. H y semántica D cerrados; publicación normativa G6, integración G2 y aceptación pendientes | [Ver especificación](./F-02-ProgramacionAsignacionDespachos.md) |
+| **F-01** | Gestión de zonas geográficas y cotización | Define cobertura, tarifas, cotizaciones y mapas administrativos. | Valqui | Backend, distritos y geometrías verificados localmente; calendario lunes a viernes aprobado el 09/12; integración G6/G7 publicada y aceptación pendientes | [Ver especificación](./F-01-Gestor_ZonasGeograficas.md) |
+| **F-02** | Programación y asignación de despachos | Recibe solicitudes y asigna despachos con jornada y secuencia. | Tarqui | Backend implementado; detalle y continuidad estricta incorporados el 09/12. Verificación local en registro común; proveedores externos y aceptación pendientes | [Ver especificación](./F-02-ProgramacionAsignacionDespachos.md) |
 | **F-03** | Operación del repartidor y evidencia de entrega | Permite ejecutar entregas y registrar estados y evidencias. | Max | Implementación local parcial verificada; corte de jornadas anteriores y bandeja de pendientes comprobados con emisor local; G7, despliegue y aceptación pendientes | [Ver especificación](./F-03-AppMovilRepartidor.md) |
 | **F-04** | Entregas fallidas y reprogramaciones | Recibe en el centro los paquetes no entregados y decide su reprogramación o cierre. | Gerardo | Listado, detalle, recepción, reprogramación y cierre implementados localmente; trazabilidad verificada en Gestión e integración conjunta pendiente | [Ver especificación](./F-04-GestionEntregasFallidas.md) |
 | **F-05** | Gestión de repartidores y vehículos | CRUD de repartidores con baja lógica y vinculación con Seguridad, y gestión de furgonetas con capacidades de carga. | Kevin Rhamses | Implementación y automatización verificadas; Seguridad real y aceptación pendientes | [Ver especificación](./F-05-GestionRepartidoresVehiculos.md) |
@@ -49,6 +49,22 @@ Cada carpeta incluye plan, tareas, UI y evidencia. El alcance previo de F-01 con
 Cada carpeta contiene especificación, UI, plan, tareas y evidencia propia.
 
 ## Especificaciones atómicas de F-02
+
+Estado backend actualizado el 09/12/2026: la siguiente matriz sustituye las etiquetas históricas de implementación pendiente. La evidencia de UI con dobles no se convierte en aceptación publicada. [Registro común de criterios y ejecución](../especificaciones/ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md).
+
+| ID | Backend actual | Pendiente de aceptación |
+|---|---|---|
+| ES-F02-01 | Recepción y validación física implementadas | G6/G7/Ventas reales y publicación normativa |
+| ES-F02-02 | Simulación implementada | Aceptación de UI |
+| ES-F02-03 | Cola y detalle administrativo implementados | Aceptación de UI y rendimiento actual |
+| ES-F02-04 | Reserva/asignación recuperables implementadas | Recorrido publicado del consumidor |
+| ES-F02-05 | Continuidad estricta implementada; espacios históricos separados | Recorrido publicado y aceptación de UI |
+| ES-F02-06 | Transferencia persistente implementada | Recorrido publicado |
+| ES-F02-07 | Cancelación recuperable implementada | Ventas real |
+| ES-F02-08 | Auditoría y consulta implementadas | Privilegios desplegados y revisión |
+| ES-F02-09 | Adelanto y regresiones implementados | Aceptación publicada |
+
+La tabla de enlaces siguiente conserva los estados del corte histórico de noviembre; para el estado vigente se utiliza la matriz anterior y el registro común.
 
 | ID | Comportamiento | Especificación | Estado |
 |---|---|---|---|

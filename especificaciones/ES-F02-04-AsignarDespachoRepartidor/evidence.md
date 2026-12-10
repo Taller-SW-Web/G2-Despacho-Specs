@@ -1,10 +1,10 @@
 # Evidencia de ES-F02-04: Asignar despacho a un repartidor
 
-**Estado:** Modal y barras verificados localmente con API simulada; integración real, persistencia y aceptación pendientes.
+**Estado actual:** Asignación persistente implementada; [trazabilidad y ejecución backend del 09/12/2026](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Los registros inferiores de UI con dobles son antecedentes; aceptación publicada pendiente.
 
 **Responsable de verificación:** Tarqui.
 
-**Última verificación funcional:** 05/11/2026, consumidor con APIs simuladas y navegador Chromium; servicios reales no verificados.
+**Última verificación backend:** 09/12/2026, suites y recorrido local por Gateway/servicios G2 reales en el registro común. El consumidor del 05/11 mantiene su alcance histórico con API simulada.
 
 ## 1. Versión y entorno verificados
 

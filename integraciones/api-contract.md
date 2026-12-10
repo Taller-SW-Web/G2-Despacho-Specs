@@ -629,6 +629,8 @@ Cuando la transición de `FALLIDO` a `PENDIENTE_ASIGNACION` conserva `nuevaFecha
 
 ### 7.1. Crear un despacho para un pedido listo para entrega
 
+**Calendario aprobado el 09/12/2026:** fecha de servidor en `America/Lima`; el plazo suma días posteriores de lunes a viernes, sin excluir feriados ni aplicar hora de corte. Plazo cero conserva hoy incluso en fin de semana. La cotización de F-01 y la recepción de F-02 usan la misma política. La contingencia de Productos permanece limitada a §5.2.2 y no acredita validación física real.
+
 - **Método:** `POST`
 - **Ruta:** `/api/v1/despachos`
 - **Autenticación:** token de servicio con `tipo=servicio`, `sub=modulo-ventas`, `aud=api-despacho` y scope `despachos:crear`.

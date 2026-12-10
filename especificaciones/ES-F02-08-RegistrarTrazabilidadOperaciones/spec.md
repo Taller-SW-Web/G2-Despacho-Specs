@@ -4,7 +4,7 @@
 
 **Responsable:** Tarqui.
 
-**Estado:** Preparación SDD completada; implementación y verificación pendientes.
+**Estado:** Backend implementado; auditoría y consulta administrativa con comprobaciones en [registro F-02](./evidencia/cierre-20261209.md). Privilegios desplegados y aceptación pendientes.
 
 **Actor principal:** Sistema / Gestor de Despacho (mediante las operaciones que ejecuta).
 

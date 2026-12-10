@@ -4,7 +4,7 @@
 
 **Responsable:** Tarqui.
 
-**Estado:** Preparación SDD completada; implementación y verificación pendientes.
+**Estado:** Backend implementado, incluido detalle administrativo; verificación y límites en [registro F-02](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Aceptación integral pendiente.
 
 **Actor principal:** Gestor de Despacho (aplicación web administrativa).
 

@@ -2,7 +2,7 @@
 
 **Responsable:** Tarqui.
 
-**Estado:** Plan técnico documental preparado el 16/10/2026; implementación y verificación pendientes.
+**Estado:** Implementación existente conciliada con continuidad estricta el 09/12/2026; aceptación integrada pendiente.
 
 **UI:** Aplica; pestaña "Rutas por repartidor" en `/programacion`.
 
@@ -38,7 +38,7 @@ El microservicio `servicio-gestion-despachos` es el propietario de la secuencia 
 
 `RutasProgramacion.tsx` habilita consulta de jornadas desde el monitoreo de Operación, incluidas saturadas, y ruta desde Gestión. Reutiliza los lectores cancelables y descarta respuestas al cambiar sesión/jornada; renueva cada 30 segundos y al recuperar foco cuando no hay edición ni comando abierto. La UI usa botones subir/bajar accesibles y arrastre nativo sin añadir dependencias, con barra CR-13 para guardar/descartar.
 
-El consumidor solo envía permutaciones de fotografías continuas `1..N`, preservando las paradas no `ASIGNADO`. Si existen huecos históricos, una jornada cerrada o comandos pendientes, bloquea el reordenamiento y explica el motivo sin cambiar los datos. **No se resuelve** la contradicción del borrador entre continuidad obligatoria y conservación de posiciones históricas; no se cambian los CA para acomodar el backend.
+El consumidor solo envía permutaciones de fotografías continuas `1..N`, preservando las paradas no `ASIGNADO`. La decisión del usuario del 09/12/2026 conserva esa exigencia: `RutasPersistencia` presenta ordinales continuos y traduce cada ordinal al espacio persistido. Los huecos históricos dejan de bloquear el orden operativo. Jornadas cerradas y comandos pendientes siguen protegidos. No se reescriben posiciones históricas de paradas iniciadas/cerradas ni se requiere migración.
 
 El transporte canónico se precisa en [Gestión §3.2.1](../../integraciones/api-contract-gestion-despachos.md#321-consulta-de-ruta-y-transporte-de-secuencia): versión de ruta y UUID de operación conservados durante la recuperación. Un resultado incierto congela el comando; un rechazo definitivo exige consultar y revisar antes de otra decisión. Estas medidas no acreditan persistencia ni nube.
 
@@ -50,7 +50,7 @@ El transporte canónico se precisa en [Gestión §3.2.1](../../integraciones/api
 - **Validaciones en backend:**
   - Obtener todos los despachos de la jornada desde la base de datos con `SELECT ... FOR UPDATE` o comprobación de `@Version`.
   - Comprobar que ningún despacho que no esté en `ASIGNADO` haya cambiado de posición.
-  - Verificar que las posiciones recibidas sean exactamente `1, 2, ..., N` sin duplicados.
+    - Verificar que los ordinales recibidos sean exactamente `1, 2, ..., N` sin duplicados; traducirlos a espacios persistidos antes del UPDATE.
 - **Persistencia:**
   - `UPDATE despachos SET posicion_secuencia = :posicion WHERE id = :idDespacho`.
   - Registro de auditoría `REORDENAMIENTO_RUTA` con lista previa y nueva.

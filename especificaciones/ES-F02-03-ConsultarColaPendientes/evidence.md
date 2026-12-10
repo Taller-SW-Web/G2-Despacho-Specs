@@ -1,10 +1,10 @@
 # Evidencia de ES-F02-03: Consultar la cola de despachos pendientes
 
-**Estado:** Pendiente de implementación y verificación funcional.
+**Estado actual:** Cola y detalle administrativo implementados; [trazabilidad y ejecución del 09/12/2026](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). La matriz original inferior es histórica; no acredita UI ni aceptación.
 
 **Responsable de verificación:** Tarqui.
 
-**Última verificación funcional:** No ejecutada.
+**Última verificación backend:** 09/12/2026, registro común enlazado arriba. Los registros originales siguientes son antecedentes.
 
 ## 1. Versión y entorno verificados
 

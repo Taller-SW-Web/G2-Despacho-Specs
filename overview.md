@@ -320,7 +320,7 @@ No quedan decisiones funcionales pendientes con Ventas y Postventa. El acuerdo c
 
 ### 10.2. Dentro del equipo
 
-- Acordar quién construye el componente común de la sección 6 (máquina de estados, historial, eventos y consulta de seguimiento), que las demás funcionalidades reutilizan.
+- El componente común de la sección 6 ya está implementado. Mantener su regresión de estados, historial, outbox y seguimiento; comprobar aceptación integrada sin volver a planearlo como componente inexistente.
 - Mantener `integraciones/api-contract.md` sincronizado con las funcionalidades, el modelo de datos y los acuerdos de integración.
 - Mantener sincronizados el contrato, el modelo de datos y las proyecciones entre los dos microservicios.
 - Revisión documental del 06/12/2026: C4 y catálogo físico contrastados con backend `859c5c3`, Gestión V1–V13 y Operación V1–V8. La clasificación de API por servicio, funcionalidad y ámbito queda documentada; falta corroborarla con un OpenAPI generado. La sincronización con IcePanel/Lucidchart y el estado físico desplegado requieren sus referencias y comprobaciones propias; el [README](./README.md#revisión-documental-de-arquitectura-e-integraciones) enlaza el detalle.
