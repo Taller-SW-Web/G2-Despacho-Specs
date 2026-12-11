@@ -12,9 +12,9 @@ El estado canónico del despacho pertenece a [Gestión de Despachos](./api-contr
 
 ### 2.1. Clasificación por funcionalidad y ámbito
 
-Catálogo documental para organizar el OpenAPI de **Operación de Reparto y Flota**. Las etiquetas son propuestas; el contraste estático del 06/12/2026 usa el backend `859c5c3` y las condiciones de [Común §§3.7–3.8](./api-contract.md#37-catálogo-documental-para-swaggeropenapi) [cite: 10].
+Catálogo del OpenAPI de **Operación de Reparto y Flota**, presentado con Scalar. La clasificación se implementó y generó localmente el 11/12/2026 en la rama `chore/documentacion-scalar-contratos`, basada en `42a02ad`; sustituye el estado de propuesta del contraste estático del 06/12 sobre `859c5c3`. Aplican los límites de [Común §§3.7–3.8](./api-contract.md#37-catálogo-documental-para-swaggeropenapi) [cite: 10].
 
-| Etiqueta propuesta | Ámbito / consumidor | Definición canónica | Controladores de referencia |
+| Etiqueta OpenAPI | Ámbito / consumidor | Definición canónica | Controladores de referencia |
 |---|---|---|---|
 | `Operación · F-03 · Repartidor · Ruta y entregas` | Público por Gateway / perfil local vinculado | [§3](#3-api-de-f-03-operación-del-repartidor) | `ControladorOperacionCampo`, `ControladorJornadaPropia` (ruta, detalle, pendientes, resumen y cierre propio) |
 | `Operación · F-03 · Evidencias` | Público por Gateway / perfil autorizado o gestor según operación | [§3.2](#32-autorizar-la-carga-de-evidencia), [§3.5](#35-autorizar-la-lectura-de-evidencia) | `ControladorAutorizacionEvidencia`, `ControladorLecturaEvidencia` |
@@ -26,17 +26,30 @@ Catálogo documental para organizar el OpenAPI de **Operación de Reparto y Flot
 | `Operación · Transversal · Interna · Proyecciones` | Privado / Gestión | [§5.3](#53-gestión-comunica-el-estado-confirmado-a-operación) | `ControladorCapacidadInterna`, proyección |
 | `Operación · F-04 · Interna · Consulta de incidencias` | Privado / Gestión | [§5.4](#54-gestión-consulta-repartidores-y-jornadas-de-incidencias) | `ControladorConsultaIncidencias` |
 
-El cierre propio tiene una sola definición en §3.6, aunque F-06 aporte el contexto y el cierre local de jornada. El contrato de §4.2 lo referencia; no se crean dos operaciones Swagger para el mismo método y ruta. F-04 consume datos internos de Operación, pero su API administrativa sigue perteneciendo a Gestión.
+El cierre propio tiene una sola definición en §3.6, aunque F-06 aporte el contexto y el cierre local de jornada. El contrato de §4.2 lo referencia; no se crean dos operaciones para el mismo método y ruta. F-04 consume datos internos de Operación, pero su API administrativa sigue perteneciendo a Gestión.
 
 ### 2.2. Resultado del contraste documental
 
 - Se identificaron mappings de producción para las familias de rutas del catálogo. Los nombres de variables de ruta (`{id}` o `{idReserva}`) no son rutas distintas; deben conservar una denominación coherente al generar el OpenAPI.
 - La respuesta sin cuerpo `204` de proyección está declarada en `ControladorCapacidadInterna`. La validación de reserva, liberación y transferencia usa DTO y reglas de aplicación; la coincidencia de ruta por sí sola no demuestra equivalencia de errores, permisos o idempotencia.
-- No se identificó un grupo OpenAPI por funcionalidad en la configuración inspeccionada. Su esquema Bearer global no expresa por sí solo la diferencia entre gestor, perfil local y cliente técnico.
+- La generación local del 11/12 incorpora grupos por consumidor y etiquetas por funcionalidad. Cada operación documenta la diferencia entre gestor, perfil local y cliente técnico; el esquema Bearer conserva el mecanismo de autenticación y no sustituye las comprobaciones de autorización.
 - El servidor público del Gateway no sirve las rutas internas. La documentación privada debe usar un servidor interno y conservar el aislamiento definido en §5.
 - La corroboración contra un OpenAPI generado y las respuestas del entorno publicado permanece pendiente conforme a Común §3.8.
 
 [cite: 10] [Backend `859c5c3`: código de Operación](https://github.com/Taller-SW-Web/G2-Despacho-Backend/tree/859c5c37abd6f9543c70d6c7f456b3d7d651435a), controladores de `src/main/java`, `ConfiguracionOpenApi.java` y `application.yaml`.
+
+### 2.3. Generación y verificación local con Scalar — 11/12/2026
+
+| Documento | Operaciones generadas | Servidor |
+|---|---:|---|
+| General `/v3/api-docs` | 27 | Gateway configurado |
+| `/v3/api-docs/administracion` | 16 | Gateway configurado |
+| `/v3/api-docs/repartidor` | 12 | Gateway configurado |
+| `/v3/api-docs/interna` | 5 | Operación; solo con perfil `documentacion-interna` |
+
+La lectura de evidencia aparece en los documentos de sus dos consumidores, pero es una sola operación. El contexto propio se etiqueta F-06 y el cierre propio F-03, aunque comparten controlador. Se comprueban ausencia de cuerpos en inicio de traslado/cierre administrativo, respuestas `201/204`, referencias de esquema, documento interno con servidor propio y exclusión de operaciones y modelos exclusivamente internos del documento general.
+
+Las pruebas usan MockMvc, controladores de producción y PostgreSQL desechable con Flyway V1–V8. `target/openapi/operacion-*.json` contiene artefactos regenerables; no duplica la definición canónica. [Registro de ejecución y pendientes](../entregas/documentacion-scalar-2026-12-11.md) [cite: 11].
 
 ## 3. API de F-03: operación del repartidor
 

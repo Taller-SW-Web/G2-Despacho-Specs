@@ -239,11 +239,13 @@ La comprobación de versión y tipo no equivale a la validación REST completa: 
 
 ### 3.7. Catálogo documental para Swagger/OpenAPI
 
-**Revisión documental: 06/12/2026.** Se contrastaron las rutas declaradas por los controladores y la configuración OpenAPI del backend local `859c5c3`. En ambos servicios, `DOCUMENTACION_HABILITADA=false` deshabilita por defecto `/v3/api-docs` y Swagger UI. Sus clases `ConfiguracionOpenApi` declaran título, versión `v1`, servidor público del Gateway y autenticación Bearer; no definen agrupaciones por funcionalidad. La configuración del Gateway no enruta `/v3/api-docs` ni Swagger UI. Este contraste estático no acredita igualdad con un OpenAPI generado o con el despliegue [cite: 10].
+**Actualización local: 11/12/2026.** Scalar ya sustituyó Swagger UI en el backend mediante `0f9ad26` del 05/12. Springdoc conserva OpenAPI JSON/YAML y las anotaciones `io.swagger.v3.oas.*`. En la rama local `chore/documentacion-scalar-contratos`, basada en `42a02ad`, ambos servicios generan grupos por consumidor y etiquetas por funcionalidad. La revisión anterior del 06/12 sobre `859c5c3` era estática; ahora se obtuvieron documentos mediante MockMvc sobre los controladores reales, con bases desechables. No se acredita publicación ni contraste integral en nube [cite: 10, 11].
 
-La organización documental distingue dos dimensiones: **servicio proveedor** y **funcionalidad/ámbito**. Los catálogos de [Gestión §2.1](./api-contract-gestion-despachos.md#21-clasificación-por-funcionalidad-y-ámbito) y [Operación §2.1](./api-contract-operacion-reparto.md#21-clasificación-por-funcionalidad-y-ámbito) establecen las etiquetas propuestas para organizar Swagger. Son una especificación documental; las etiquetas y los grupos aún requieren implementación en el backend.
+`DOCUMENTACION_HABILITADA=false` mantiene deshabilitados los documentos y Scalar por defecto; Compose habilita la documentación local. Gestión ofrece administración e integraciones; Operación ofrece administración y repartidor. El grupo interno solo existe con el perfil optativo `documentacion-interna`, con servidor del servicio configurado mediante `DOCUMENTACION_URL_INTERNA`. Las páginas y documentos habilitados permiten GET sin autenticación: ese perfil se reserva para instancias locales o redes restringidas. El documento general y los grupos públicos excluyen operaciones internas. No se modifica código, configuración, rutas, seguridad ni CORS del Gateway.
 
-| Ámbito externo | Proveedor efectivo | Funcionalidad | Referencia canónica | Etiqueta propuesta en el OpenAPI de G2 |
+La organización distingue **servicio proveedor**, **funcionalidad/ámbito** y consumidor. Los catálogos de [Gestión §2.1](./api-contract-gestion-despachos.md#21-clasificación-por-funcionalidad-y-ámbito) y [Operación §2.1](./api-contract-operacion-reparto.md#21-clasificación-por-funcionalidad-y-ámbito) definen las etiquetas utilizadas por Scalar. Las agrupaciones no alteran rutas ni permisos de negocio.
+
+| Ámbito externo | Proveedor efectivo | Funcionalidad | Referencia canónica | Etiqueta en el OpenAPI de G2 |
 |---|---|---|---|---|
 | Cotización consumida por Marketplace y Chatbot | Gestión | F-01 | [§5.1](#51-solicitar-cotización) | `Gestión · F-01 · Integración · Cotización` |
 | Seguimiento consumido por canales y Ventas | Gestión | RT-04 | [§6.1](#61-consultar-por-identificador-de-pedido) | `Gestión · RT-04 · Integración · Seguimiento` |
@@ -253,7 +255,7 @@ La organización documental distingue dos dimensiones: **servicio proveedor** y 
 | Identidad, tokens y claves públicas | Seguridad y Usuarios | Transversal | [§8](#8-integración-con-seguridad-y-usuarios) | Enlazar al proveedor; distinguir el enrutamiento de sesión del Gateway |
 | Mensajería interna | Gestión publica; Operación consume | F-02, F-03, F-04, F-06 | [§3.6](#36-mensajería-interna-con-rabbitmq) | AMQP no se representa como una ruta REST |
 
-Una operación se clasifica una vez en el documento de su servicio. Las integraciones provistas por Gestión conservan aquí su definición canónica; los catálogos de servicio solo las enlazan. La API interna tiene un catálogo separado y un servidor interno: el `servers` público actual no debe usarse para ejecutar `/internal/v1` desde Swagger. Separar la documentación no publica rutas ni cambia permisos.
+Una operación conserva su clasificación en el servicio propietario; puede aparecer en documentos de distintos consumidores sin crear otra ruta. Las integraciones provistas por Gestión conservan aquí su definición canónica; los catálogos de servicio solo las enlazan. La API interna tiene un catálogo y servidor separados: no se usa el Gateway para ejecutar `/internal/v1` desde Scalar. AMQP se describe como mensajería y no se inventa como ruta REST.
 
 ### 3.8. Resultado y cierre del contraste con OpenAPI
 
@@ -266,7 +268,9 @@ Una operación se clasifica una vez en el documento de su servicio. Las integrac
 | Publicación | Documentación deshabilitada por defecto; no hay agregación OpenAPI configurada en el Gateway inspeccionado | Identificar URL, perfil, fecha y commit de cada OpenAPI antes de declarar conformidad |
 | Proveedores externos | Los acuerdos y revisiones G6/G7 conservan sus estados en §§8 y 11.1 | Contrastar con la revisión normativa del proveedor, sin atribuir a G2 sus operaciones |
 
-Para cerrar la corroboración se registra, por operación, servicio, funcionalidad, método/ruta, referencia canónica, revisión OpenAPI, diferencia y resolución. El registro se incorpora al contrato propietario y se enlaza con la evidencia de la especificación correspondiente. Una diferencia de implementación no modifica por sí sola el requisito acordado. En esta revisión no se ejecutaron servicios, llamadas de negocio ni pruebas de contrato y no se obtuvo un OpenAPI generado; la conformidad integral permanece pendiente.
+Para cerrar la corroboración se registra, por operación, servicio, funcionalidad, método/ruta, referencia canónica, revisión OpenAPI, diferencia y resolución. Una diferencia de implementación no modifica por sí sola el requisito acordado. El 11/12 se generaron 36 operaciones públicas y 2 internas de Gestión, y 27 públicas y 5 internas de Operación. Las pruebas cubren separación, clasificación, esquemas seleccionados, referencias resolubles y protección de APIs; las suites existentes aportan regresiones de comportamiento. La comparación exhaustiva de campos, nulabilidad, ejemplos, errores y respuestas reales por operación y la aceptación desplegada siguen pendientes. La evidencia y los límites están en el [registro de ejecución](../entregas/documentacion-scalar-2026-12-11.md) [cite: 11].
+
+[cite: 11] [Ejecución local OpenAPI/Scalar del 11/12/2026](../entregas/documentacion-scalar-2026-12-11.md), ramas locales de Backend y Specs; no acredita merge ni despliegue.
 
 [cite: 10] [Configuración y controladores del backend `859c5c3`](https://github.com/Taller-SW-Web/G2-Despacho-Backend/tree/859c5c37abd6f9543c70d6c7f456b3d7d651435a): `ConfiguracionOpenApi.java` de ambos servicios, sus `application.yaml`, controladores de `src/main/java` y rutas del Gateway.
 

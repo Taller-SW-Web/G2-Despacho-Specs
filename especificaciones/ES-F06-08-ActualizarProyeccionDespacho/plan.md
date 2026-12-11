@@ -52,7 +52,7 @@ Frontend: tipos, pruebas de interacción y construcción. Backend: unitarias, HT
 
 ## 7. Decisiones y pendientes
 
-- DT-01: Seguridad real y concesión de scopes pendientes, propietarios de Seguridad; bloquea aceptación desplegada.
+- DT-01: Verificación desplegada de Seguridad y de la identidad técnica `modulo-despacho` pendiente; bloquea aceptación desplegada. La API interna no exige scopes, según Operación §5; alineación documental del 11/12/2026.
 - DT-02: comprobar script sobre copia del esquema Supabase antes de aplicar; responsable Kevin, bloquea despliegue de nuevas estructuras.
 - DT-03: rendimiento menor de 200 ms y revisión visual humana pendientes; no inferirlos de pruebas con dobles.
 - DT-04: RabbitMQ integrado y deshabilitado. Antes de activarlo faltan la migración V8 en el entorno compartido, la atomicidad entre `eventos_procesados` y la actualización de la proyección, y la política de errores y DLQ del consumidor. Responsables: Kevin con Arquitectura; bloquea la activación, no el flujo HTTP vigente.

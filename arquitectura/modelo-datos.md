@@ -62,6 +62,8 @@ La composición de zonas se deriva de asociaciones distritales y postales; no es
 
 Estas migraciones describen una base nueva tras aplicar la secuencia completa [cite: 9]. La presencia del archivo no acredita su aplicación en Supabase. Antes de declarar equivalencia física se contrasta el historial Flyway, catálogo de columnas, restricciones, índices, funciones, triggers, vistas y permisos del entorno. Las diferencias se resuelven con migraciones incrementales; no se recrean tablas ni se editan migraciones ya aplicadas.
 
+**Comprobación local del 11/12/2026:** las pruebas documentales aplicaron Gestión V1–V13 y Operación V1–V8 sobre PostgreSQL/PostGIS desechables y comprobaron 26 y 11 tablas de negocio respectivamente, excluyendo `flyway_schema_history`. Exportan tablas, columnas con nulabilidad e índices a `target/openapi/*-esquema-local.json` en cada servicio. Esta evidencia añade reconstrucción ejecutada a la revisión estática; el contraste del catálogo desplegado, permisos y Lucidchart sigue pendiente. Véase el [registro local](../entregas/documentacion-scalar-2026-12-11.md).
+
 ## 2. Diagramas entidad-relación
 
 Los diagramas incluyen las 26 tablas de Gestión y las 11 de Operación definidas por la línea base, con atributos resumidos; el catálogo de §3 detalla las columnas. Las líneas representan únicamente FK dentro de cada persistencia. Los identificadores que cruzan de un servicio a otro no son claves foráneas.

@@ -1,5 +1,7 @@
 # Evidencia de ES-F06-07: Liberar una reserva confirmada
 
+**Nota de trazabilidad del 11/12/2026:** las menciones de scopes de los registros históricos siguientes corresponden a su revisión original. El contrato vigente de Operación §5 autoriza por identidad técnica `modulo-despacho` y audiencia, sin scopes internos. `spec.md` y `plan.md` se alinearon con esa regla; la generación documental actual se registra en [ejecución OpenAPI/Scalar](../../entregas/documentacion-scalar-2026-12-11.md). Esta nota no reatribuye resultados históricos ni acredita aceptación desplegada.
+
 **Responsable:** Kevin Rhamses Bohorquez, con asistencia de Codex. **Estado:** Implementación y automatización local verificadas; aceptación desplegada y revisión humana pendientes.
 
 ## 1. Versión y entorno verificados

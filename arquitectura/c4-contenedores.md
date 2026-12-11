@@ -173,7 +173,9 @@ Los eventos de identidad previstos por Seguridad son otra integración y depende
 
 ### 4.4. Documentación de API y límites del Gateway
 
-Cada servicio contiene su configuración OpenAPI y expone documentación solo si `DOCUMENTACION_HABILITADA` lo permite; el valor predeterminado es `false`. En la configuración inspeccionada, el Gateway enruta APIs de negocio, pero no agrega documentos OpenAPI ni enruta Swagger UI. La clasificación por servicio, funcionalidad y ámbito se define en el [contrato externo §3.7](../integraciones/api-contract.md#37-catálogo-documental-para-swaggeropenapi).
+Cada servicio contiene su configuración OpenAPI y presenta Scalar solo si `DOCUMENTACION_HABILITADA` lo permite; el valor predeterminado es `false`. El Gateway conserva su configuración: enruta APIs de negocio, pero no agrega documentos OpenAPI ni enruta Scalar. La clasificación por servicio, funcionalidad y ámbito se define en el [contrato externo §3.7](../integraciones/api-contract.md#37-catálogo-documental-para-swaggeropenapi).
+
+La generación local del 11/12/2026 separa documentos por consumidor y excluye operaciones internas del documento general y de los grupos públicos. El perfil optativo `documentacion-interna` habilita el documento privado con servidor del proveedor para una instancia local o de red restringida. El [registro de ejecución](../entregas/documentacion-scalar-2026-12-11.md) conserva evidencia local y límites; no acredita publicación ni cambios en IcePanel.
 
 Las APIs públicas usan el Gateway. Las privadas conservan su servidor interno y no se vuelven públicas por aparecer en un catálogo documental. Generar o clasificar OpenAPI es una capacidad de documentación del servicio, no un contenedor nuevo.
 

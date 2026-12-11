@@ -12,9 +12,9 @@ El contrato de [Operación de Reparto y Flota](./api-contract-operacion-reparto.
 
 ### 2.1. Clasificación por funcionalidad y ámbito
 
-Catálogo documental para organizar el OpenAPI de **Gestión de Despachos**. Las etiquetas son propuestas; el contraste estático del 06/12/2026 usa el backend `859c5c3` y las condiciones de [Común §§3.7–3.8](./api-contract.md#37-catálogo-documental-para-swaggeropenapi) [cite: 10].
+Catálogo documental del OpenAPI de **Gestión de Despachos**, presentado con Scalar. La clasificación se implementó y generó localmente el 11/12/2026 en la rama `chore/documentacion-scalar-contratos`, basada en `42a02ad`; sustituye el estado de propuesta del contraste estático del 06/12 sobre `859c5c3`. Las condiciones y límites se conservan en [Común §§3.7–3.8](./api-contract.md#37-catálogo-documental-para-swaggeropenapi) [cite: 10].
 
-| Etiqueta propuesta | Ámbito / consumidor | Definición canónica | Controladores de referencia |
+| Etiqueta OpenAPI | Ámbito / consumidor | Definición canónica | Controladores de referencia |
 |---|---|---|---|
 | `Gestión · F-01 · Administración · Zonas y tarifas` | Público por Gateway / gestor | [§3.1](#31-zonas-y-tarifas) | `ControladorZonas`, `ControladorTarifas` |
 | `Gestión · F-01 · Administración · Distritos` | Público por Gateway / gestor | [§3.1.1](#311-administración-de-distritos--13112026) | `ControladorDistritos` |
@@ -34,11 +34,24 @@ La creación de Ventas y los comandos administrativos comparten controlador, per
 
 - La ruta contractual de detalle general `GET /api/v1/despachos/{idDespacho}` de §3.2 no tiene un mapping equivalente en los controladores de producción inspeccionados. `ControladorProgramacion` genera un `Location` con esa ruta al crear, pero eso no implementa su lectura. Se mantiene como operación contractual pendiente de implementación/verificación; no debe mostrarse como disponible. El detalle de incidencia y la ruta administrativa son operaciones diferentes.
 - El catálogo público de §4 admite contractualmente al perfil local autorizado, pero `ConfiguracionSeguridad` de Gestión exige `GESTOR_DESPACHO` para esa ruta en la línea inspeccionada. El repartidor dispone del adaptador de Operación que consume el catálogo interno y filtra motivos. Se registra la diferencia de permisos sin cambiar el contrato ni atribuir equivalencia entre esas dos rutas.
-- Los cuerpos de varias operaciones se reciben como `JsonNode`; los campos y errores definidos en este contrato requieren documentación explícita en OpenAPI y contraste con los validadores, no solo inferencia del controlador.
+- Los cuerpos recibidos como `JsonNode` tienen esquemas explícitos para recepción, simulación, asignación, reasignación, cancelación, adelanto, F-04, distritos y geometrías. La cotización también explicita obligatoriedad y límites. Se distinguen los nombres de los modelos para impedir colisiones entre solicitudes o respuestas de operaciones distintas. Esto no acredita todavía todas las combinaciones de respuesta, nulabilidad y errores de cada operación.
 - Las rutas administrativas de jornada pertenecen a Gestión y tienen precedencia en el Gateway sobre las demás rutas de jornada de Operación. El nombre del recurso no determina el servicio propietario.
 - Los mappings inspeccionados sustentan la clasificación; la disponibilidad publicada, los esquemas completos, las cabeceras y los permisos efectivos no se acreditan sin el contraste de Común §3.8.
 
 [cite: 10] [Backend `859c5c3`: código de Gestión y Gateway](https://github.com/Taller-SW-Web/G2-Despacho-Backend/tree/859c5c37abd6f9543c70d6c7f456b3d7d651435a), controladores de `src/main/java`, `ConfiguracionOpenApi.java` y `application.yaml`.
+
+### 2.3. Generación y verificación local con Scalar — 11/12/2026
+
+| Documento | Operaciones generadas | Servidor |
+|---|---:|---|
+| General `/v3/api-docs` | 36 | Gateway configurado |
+| `/v3/api-docs/administracion` | 32 | Gateway configurado |
+| `/v3/api-docs/integraciones` | 4 | Gateway configurado |
+| `/v3/api-docs/interna` | 2 | Gestión; solo con perfil `documentacion-interna` |
+
+La clasificación de creación y simulación se comprueba por operación pese a compartir controlador. El documento general también excluye rutas y modelos exclusivamente internos. Se verifican `201` con `Location`, `202` de recepción, `401/403` Problem Details, filtros explícitos y las referencias locales de todos los esquemas generados. La prueba de ausencia del detalle general conserva visible la diferencia de §2.2; no crea una operación ficticia.
+
+Las pruebas usan MockMvc, controladores de producción y PostGIS desechable con Flyway V1–V13. Los archivos `target/openapi/gestion-*.json` son artefactos regenerables; no constituyen otro contrato canónico. [Registro de ejecución y pendientes](../entregas/documentacion-scalar-2026-12-11.md) [cite: 11].
 
 ## 3. API administrativa de F-01 y F-02
 

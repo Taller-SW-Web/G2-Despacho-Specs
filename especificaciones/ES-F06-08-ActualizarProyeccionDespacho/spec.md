@@ -20,7 +20,7 @@ Fuera de alcance: login, CRUD F-05, decisiones comerciales, asignación canónic
 
 ## 3. Actor, precondiciones y resultados
 
-- Actor: Gestión con JWT de servicio, audiencia api-despacho y scope de la operación.
+- Actor: Gestión con JWT de servicio, `sub=modulo-despacho` y audiencia `api-despacho`; no se exigen scopes internos, conforme al contrato canónico de Operación §5.
 - Propietario de datos: Operación; zonas se consultan por HTTP, nunca mediante tablas compartidas.
 - Resultado: respuesta contractual confirmada o rechazo sin efectos parciales; errores no se transforman en éxito.
 
@@ -35,7 +35,7 @@ Fuera de alcance: login, CRUD F-05, decisiones comerciales, asignación canónic
 
 Recibir la versión canónica confirmada por Gestión; conservar destinatario, destino, jornada y reserva para los consumidores de campo. Versiones antiguas/repetidas no reemplazan datos. Validar que la reserva pertenece al despacho y jornada, sin convertir la proyección en dueño del despacho.
 
-Los DTO, encabezados, scopes, rutas y errores se definen una sola vez en Operación §5.3 [cite: 2]. Los identificadores reales son UUID. Las credenciales no pertenecen a los documentos ni a las capturas.
+Los DTO, encabezados, identidad técnica, rutas y errores se definen una sola vez en Operación §5.3 [cite: 2]. Los identificadores reales son UUID. Las credenciales no pertenecen a los documentos ni a las capturas. Alineación documental del 11/12/2026: se elimina la referencia antigua a scopes internos sin modificar la autorización implementada.
 
 ## 6. Criterios de aceptación
 
@@ -59,7 +59,7 @@ Los DTO, encabezados, scopes, rutas y errores se definen una sola vez en Operaci
 
 ### CA-04. Autorización y datos privados
 
-- **DADO** petición sin scope o con payload inválido.
+- **DADO** una petición sin la identidad técnica requerida o con payload inválido.
 - **CUANDO** se invoca la ruta interna.
 - **ENTONCES** se rechaza sin exponer datos personales ni publicar la ruta en el Gateway.
 
@@ -69,7 +69,7 @@ Los DTO, encabezados, scopes, rutas y errores se definen una sola vez en Operaci
 - Backend: jornadas, reservas y proyecciones locales; consistencia con F-05 y contratos F-02/F-04.
 - Rendimiento: disponibilidad objetivo menor de 200 ms, pendiente de medir con carga y entorno identificados; no se acredita por compilar.
 - Seguridad: sin SQL, credenciales o datos personales en errores; autorización obligatoria también en servidor.
-- Integración externa: Seguridad real pendiente de despliegue y concesión de scopes.
+- Integración externa: verificación desplegada de la identidad técnica y emisión de credenciales por Seguridad pendiente.
 
 ## 8. Verificación y completitud
 
