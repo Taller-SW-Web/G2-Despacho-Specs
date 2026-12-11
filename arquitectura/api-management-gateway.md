@@ -16,7 +16,7 @@ El estado siguiente se basa en la configuración y el código del repositorio. L
 | Validación y trazabilidad | El Gateway controla el tamaño de solicitud, limita los tiempos de conexión y respuesta y propaga `X-Correlation-Id`. Los servicios validan el contenido de negocio. La exposición HTTP de Actuator incluye `health` e `info`. |
 | Red de despliegue | El perfil de Render incluye destinos `onrender.com` por defecto para Gestión y Operación. El aislamiento de red se verifica en el entorno de despliegue. |
 | Mensajería interna | RabbitMQ está integrado entre Gestión y Operación, pero deshabilitado por configuración. AMQP no pasa por el Gateway ni expone una ruta `/api/v1`. El Gateway solo publica REST [cite: 11]. |
-| Documentación OpenAPI | Revisión estática del 06/12/2026 sobre backend `859c5c3`: los servicios deshabilitan documentación por defecto y las rutas del Gateway no agregan OpenAPI ni Swagger UI. La clasificación por servicio, funcionalidad y ámbito se define en [contrato externo §3.7](../integraciones/api-contract.md#37-catálogo-documental-para-swaggeropenapi). |
+| Documentación OpenAPI | Generación local del 11/12/2026 en rama basada en `42a02ad`: los microservicios presentan Scalar con grupos y etiquetas, deshabilitados por defecto. El Gateway conserva código, rutas, seguridad y CORS; no agrega OpenAPI ni Scalar. La clasificación y sus límites se definen en [contrato externo §3.7](../integraciones/api-contract.md#37-catálogo-documental-para-swaggeropenapi). |
 
 ## 2. Políticas propuestas
 

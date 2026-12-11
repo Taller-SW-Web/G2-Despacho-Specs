@@ -24,7 +24,8 @@ Para pruebas locales, seguir las instrucciones de los repositorios de implementa
 | [API de Operación](./integraciones/api-contract-operacion-reparto.md) | Reparto, flota, jornadas, evidencias, capacidad y operaciones internas de Operación. |
 | [Contexto](./arquitectura/c4-contexto.md), [contenedores](./arquitectura/c4-contenedores.md) y [modelo de datos](./arquitectura/modelo-datos.md) | Límites del módulo, servicios, broker interno y persistencia. |
 | [Evaluación de RabbitMQ](./arquitectura/c4-contenedores.md#43-evaluación-del-uso-actual-de-rabbitmq) | Justificación de los flujos actuales, alternativas HTTP y condiciones de activación; topología canónica en el contrato externo. |
-| [Clasificación de Swagger/OpenAPI](./integraciones/api-contract.md#37-catálogo-documental-para-swaggeropenapi) | Catálogos por funcionalidad, servicio y ámbito; resultados y límites del contraste estático con el backend. |
+| [Clasificación OpenAPI/Scalar](./integraciones/api-contract.md#37-catálogo-documental-para-swaggeropenapi) | Grupos por consumidor y etiquetas por funcionalidad, servicio y ámbito; generación local y límites del contraste. |
+| [Ejecución local de Scalar — 11/12/2026](./entregas/documentacion-scalar-2026-12-11.md) | Ramas aisladas, pruebas documentales, catálogo físico desechable, diferencias y cierres externos pendientes. |
 | [API Management del Gateway](./arquitectura/api-management-gateway.md) | Propuesta del próximo hito para autenticación, permisos, límites, red privada, catálogo de rutas y monitoreo. |
 | [Estados del despacho](./arquitectura/diagrama-estados-despacho.md), [macroproceso](./arquitectura/macroproceso-despacho.md) y [glosario](./arquitectura/glosario-dominio.md) | Flujo de negocio, transiciones y términos compartidos. |
 | [Sistema de diseño](./disenio/SYSTEM-DESIGN.md) y [componentes React](./disenio/componentes-react.md) | Referencias de interfaz de las dos aplicaciones. |
@@ -35,6 +36,8 @@ Para pruebas locales, seguir las instrucciones de los repositorios de implementa
 ## Revisión documental de arquitectura e integraciones
 
 El 06/12/2026 se actualizaron los C4, el modelo de datos y los tres contratos a partir del backend local `859c5c3`. El modelo distingue el esquema resultante de Gestión V1–V13 y Operación V1–V8 de los antecedentes y propuestas. La organización de Swagger queda especificada documentalmente; la conformidad con un OpenAPI generado y el despliegue sigue pendiente, según el [resultado del contraste](./integraciones/api-contract.md#38-resultado-y-cierre-del-contraste-con-openapi).
+
+El 11/12/2026 se implementó localmente la clasificación OpenAPI presentada con Scalar en una rama del backend basada en `42a02ad`. Se generaron documentos públicos e internos con controladores reales y bases desechables; se verificaron 26 tablas de Gestión y 11 de Operación tras aplicar sus migraciones. El [registro de ejecución](./entregas/documentacion-scalar-2026-12-11.md) identifica el alcance, las comprobaciones y los pendientes. La conformidad integral y la publicación permanecen pendientes; el Gateway se conserva intacto.
 
 Los Markdown incluyen criterios de correspondencia con [IcePanel: contexto](./arquitectura/c4-contexto.md#7-correspondencia-con-icepanel), [IcePanel: contenedores](./arquitectura/c4-contenedores.md#10-correspondencia-con-icepanel) y [Lucidchart](./arquitectura/modelo-datos.md#11-correspondencia-con-lucidchart-y-verificación-física). No hay enlaces ni exportaciones de esas herramientas en el repositorio; su sincronización externa no se acredita en esta revisión.
 
