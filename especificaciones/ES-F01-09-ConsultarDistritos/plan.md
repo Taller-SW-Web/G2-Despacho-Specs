@@ -12,6 +12,7 @@
 2. Reutilizar cliente API, ShellAdministrativo y EstadoVista para `features/distritos/PaginaDistritos`.
 3. Mantener selector activo por defecto y detalle de zona independiente para asociaciones inactivas.
 4. Unificar las tres rutas en PaginaDistritos como coordinador de consultas, selección y mutaciones; extraer ListadoDistritos de presentación y FormularioDistrito con datos/callbacks. Contexto de regreso en `origenZonas`, separado de `nombre`/`estado` distritales; grilla responsive y tabla con scroll interno.
+5. Limitar el listado mediante `alturaMaxima={480}` en TablaDatos. La propiedad opcional limita su región desplazable y fija las cabeceras, incluida la esquina de acciones en móvil. Comprobar los consumidores compartidos y el desplazamiento real en navegador con datos simulados.
 
 ## 3. Verificación y cierre
 

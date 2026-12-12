@@ -12,6 +12,7 @@ La ampliación del 14/11/2026 conserva esta vista Tabla y su borrador y añade M
 - CUI-02: Mostrar carga, vacío, error con reintento y acceso denegado sin datos. Peticiones obsoletas no reemplazan resultados recientes.
 - CUI-03: Crear, editar y cambiar estado desde acciones rotuladas; acciones adaptadas al estado vigente.
 - CUI-04: Tabla desplazable en móvil, controles con etiquetas, teclado y foco visibles; estados expresados con texto.
+  - Corrección del listado: área de tabla con altura máxima de 480 px y desplazamiento vertical interno con rueda o teclado. Los encabezados permanecen visibles y los filtros quedan fuera del área desplazable; se conserva el desplazamiento horizontal en móvil.
 - CUI-05: Conservar nombre, distrito, estado y página de zonas en un contexto separado de la búsqueda distrital. **Volver a zonas** restaura esa consulta; un acceso directo vuelve a `/zonas`.
 - CUI-06: **Actualizar** y los filtros renuevan únicamente el listado, sin reemplazar el borrador abierto. Un error se recupera dentro del panel; `401/403` retira ambos paneles y sus confirmaciones.
 
