@@ -81,3 +81,5 @@ Incremento de sesión del 05/11/2026: adaptar ambas apps mediante el transporte 
 
 1. [spec.md](./spec.md), [ui.md](./ui.md), [tasks.md](./tasks.md) y [evidence.md](./evidence.md).
 2. [Contrato de operación de reparto](../../integraciones/api-contract-operacion-reparto.md).
+
+Incremento del 12/12/2026: la sesión del repartidor se conserva en `sessionStorage` de la pestaña para sobrevivir a la recarga que hace el navegador móvil al volver de la cámara, y la foto y los campos de entrega/fallo se guardan como borrador local. Se borran al cerrar sesión. Ver [contrato humano §8.6](../../integraciones/api-contract.md#86-acceso-humano-de-ambas-aplicaciones). La app administrativa sigue solo en memoria.
