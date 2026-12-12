@@ -2,7 +2,7 @@
 
 **Responsable:** Tarqui.
 
-**Estado:** Plan técnico documental preparado el 16/10/2026; implementación y verificación pendientes.
+**Estado:** Backend implementado; nombres previstos y bloqueos antiguos se conservan como antecedentes. Implementación actual, decisiones y verificación: [registro F-02](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md).
 
 **Actualización:** 04/11/2026. H-G2-01/02/03 cerrados y D-G2-01/02 cerrados semánticamente; afectados, orden y precedencia aceptados. Sincronización normativa G6 y verificación del consumidor pendientes en contrato §11.1 [cite: 1]. Se conserva la preparación del 26/10; el backend G2 no se ha inspeccionado ni ejecutado para esta actualización.
 
@@ -46,7 +46,7 @@ No aplica. La recepción es un proceso de backend consumido exclusivamente por `
 - **Precedencia:** aplicar la regla aceptada el 04/11 del contrato §5.2.4. Los afectados corresponden a la condición seleccionada; probar permutaciones con el mismo código/conjunto de afectados y lista en orden de cada solicitud. Mantener rechazo íntegro. Un `200` con inexistentes conserva su traducción de §5.2.2; idempotencia y cobertura siguen siendo validaciones previas de G2.
 - **Cálculo físico:** `pesoTotalKg = SUM(pesoKg * cantidad)`, `volumenTotalM3 = SUM(volumenM3 * cantidad)`. Registrar `cantidadPaquetes = 1`.
 - Para la contingencia temporal (CA-14), el cliente HTTP compartido aplica el respaldo según [el contrato externo §5.2.2](../../integraciones/api-contract.md#522-traducción-de-errores-y-estado-comercial). El cálculo de carga usa el perfil que recibió para cada SKU y la cantidad del pedido.
-- **Cálculo de fecha:** `fechaProgramada = hoy + plazoDiasHabiles` considerando fines de semana según calendario de operaciones.
+- **Cálculo de fecha aprobado el 09/12/2026:** hoy en `America/Lima` más los días de tarifa, contando lunes a viernes posteriores; sin feriados ni hora de corte. Cero días conserva hoy, incluso sábado/domingo. La misma regla aplica a F-01.
 - **Persistencia:** inserción atómica en `despachos` e `historial_estados_despacho` con `estado_nuevo = PENDIENTE_ASIGNACION`.
 - **Cotizaciones:** no se exige cotización previa, no se toma su instantánea como perfil vigente y no se escribe `cotizaciones` desde esta recepción. Resolver repeticiones antes de llamar a G6; conservar restricciones de unicidad en el commit concurrente. Las consultas externas se realizan antes de abrir la escritura local.
 

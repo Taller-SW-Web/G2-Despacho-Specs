@@ -8,6 +8,16 @@
 
 ## 1. Orden y dependencias
 
+Incremento de consulta remota (CA-01/05/08/09/10):
+
+- [x] Incorporar puerto, adaptador HTTP y credencial propia `usuarios:leer`.
+- [x] Separar consulta remota de transacción local y revalidar antes de escribir.
+- [x] Incorporar doble local explícito sin simular cuentas desconocidas como activas.
+- [x] Registrar resultado final de pruebas del incremento: 162 pruebas de Operación y suite standalone del emisor local aprobadas; ver evidencia.
+- [ ] Verificar grant y cuenta autorizada en G7 real; aceptación humana.
+
+Los estados de T-01 a T-04 inferiores corresponden a la vinculación local anterior, no certifican esta ampliación.
+
 | ID | Resultado de la tarea | Área | Depende de | Criterios | Estado |
 |---|---|---|---|---|---|
 | T-01 | Conciliar fuentes y verificar dependencias compartidas | Contrato y preparación | Fuentes del plan; responsables de contrato y CR | CA-01, CA-02, CA-03, CA-04, CA-05, CA-06, CA-07; CUI-01 a CUI-06 | Completada |

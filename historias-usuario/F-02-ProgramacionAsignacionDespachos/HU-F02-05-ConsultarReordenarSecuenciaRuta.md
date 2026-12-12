@@ -35,7 +35,7 @@
   - Barra inferior flotante de cambios pendientes (`BarraAccionesFija` CR-13) con botones "Guardar orden" y "Descartar".
 - **Reglas de negocio:**
   - Solo los despachos en estado `ASIGNADO` admiten modificación de posición.
-  - La secuencia resultante debe ser continua: enteros de `1..N` sin duplicados ni saltos.
+  - La secuencia resultante debe ser continua: enteros de `1..N` sin duplicados ni saltos. Decisión aprobada el 09/12/2026: es el ordinal operativo de la fotografía, separado de los espacios persistidos. Una retirada cambia la composición sin reescribir posiciones históricas; dentro del PUT se preserva el ordinal de paradas iniciadas/cerradas. Ver [contrato de Gestión §3.2.1](../../integraciones/api-contract-gestion-despachos.md#321-consulta-de-ruta-y-transporte-de-secuencia).
   - Actualización atómica en base de datos bajo bloqueo optimista.
 
 ---

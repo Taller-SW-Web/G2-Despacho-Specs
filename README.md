@@ -4,6 +4,8 @@ Este repositorio reúne las especificaciones, contratos y evidencias de Despacho
 
 El módulo está en implementación y pruebas de integración. El [índice funcional](./funcionalidades/funcionalidad.md) distingue el avance por especificación, las comprobaciones locales y la aceptación pendiente.
 
+F-02: [revisión y verificación local del 09/12/2026](./especificaciones/ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md), con trazabilidad de las nueve specs, detalle administrativo y continuidad estricta del orden operativo. El cierre externo y la aceptación del consumidor se distinguen del resultado backend.
+
 RabbitMQ está integrado en el backend de referencia `859c5c3`, con documentación de la línea frontend `1bc5458`, y está deshabilitado por defecto. Es un transporte opcional para proyecciones del despacho y liberaciones de capacidad entre Gestión y Operación; HTTP sigue siendo la línea base documentada. Su [justificación arquitectónica](./arquitectura/c4-contenedores.md#43-evaluación-del-uso-actual-de-rabbitmq) explica el beneficio y costo frente a HTTP recuperable. La activación, la verificación del broker y las garantías pendientes se describen en el [contrato externo §3.6](./integraciones/api-contract.md#36-mensajería-interna-con-rabbitmq).
 
 ## Backend desplegado: pruebas de integración

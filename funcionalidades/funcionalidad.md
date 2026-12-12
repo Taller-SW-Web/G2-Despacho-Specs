@@ -4,8 +4,8 @@ Este documento reúne las áreas funcionales del **Módulo de Despacho y Entrega
 
 | ID | Funcionalidad | Descripción breve | Responsable | Estado | Especificación |
 |---|---|---|---|---|---|
-| **F-01** | Gestión de zonas geográficas y cotización | Define cobertura, tarifas, cotizaciones y mapas administrativos. | Valqui | Backend, distritos y geometrías verificados localmente al 14/11; G6/G7 publicados, calendario operativo y aceptación pendientes | [Ver especificación](./F-01-Gestor_ZonasGeograficas.md) |
-| **F-02** | Programación y asignación de despachos | Recibe solicitudes y asigna despachos con jornada y secuencia. | Tarqui | Implementación local parcial; barras verificadas con API simulada al 05/11. H y semántica D cerrados; publicación normativa G6, integración G2 y aceptación pendientes | [Ver especificación](./F-02-ProgramacionAsignacionDespachos.md) |
+| **F-01** | Gestión de zonas geográficas y cotización | Define cobertura, tarifas, cotizaciones y mapas administrativos. | Valqui | Backend, distritos y geometrías verificados localmente; calendario lunes a viernes aprobado el 09/12; integración G6/G7 publicada y aceptación pendientes | [Ver especificación](./F-01-Gestor_ZonasGeograficas.md) |
+| **F-02** | Programación y asignación de despachos | Recibe solicitudes y asigna despachos con jornada y secuencia. | Tarqui | Backend implementado; detalle y continuidad estricta incorporados el 09/12. Verificación local en registro común; proveedores externos y aceptación pendientes | [Ver especificación](./F-02-ProgramacionAsignacionDespachos.md) |
 | **F-03** | Operación del repartidor y evidencia de entrega | Permite ejecutar entregas y registrar estados y evidencias. | Max | Implementación local parcial verificada; corte de jornadas anteriores y bandeja de pendientes comprobados con emisor local; G7, despliegue y aceptación pendientes | [Ver especificación](./F-03-AppMovilRepartidor.md) |
 | **F-04** | Entregas fallidas y reprogramaciones | Recibe en el centro los paquetes no entregados y decide su reprogramación o cierre. | Gerardo | Listado, detalle, recepción, reprogramación y cierre implementados localmente; trazabilidad verificada en Gestión e integración conjunta pendiente | [Ver especificación](./F-04-GestionEntregasFallidas.md) |
 | **F-05** | Gestión de repartidores y vehículos | CRUD de repartidores con baja lógica y vinculación con Seguridad, y gestión de furgonetas con capacidades de carga. | Kevin Rhamses | Implementación y automatización verificadas; Seguridad real y aceptación pendientes | [Ver especificación](./F-05-GestionRepartidoresVehiculos.md) |
@@ -50,6 +50,22 @@ Cada carpeta contiene especificación, UI, plan, tareas y evidencia propia.
 
 ## Especificaciones atómicas de F-02
 
+Estado backend actualizado el 09/12/2026: la siguiente matriz sustituye las etiquetas históricas de implementación pendiente. La evidencia de UI con dobles no se convierte en aceptación publicada. [Registro común de criterios y ejecución](../especificaciones/ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md).
+
+| ID | Backend actual | Pendiente de aceptación |
+|---|---|---|
+| ES-F02-01 | Recepción y validación física implementadas | G6/G7/Ventas reales y publicación normativa |
+| ES-F02-02 | Simulación implementada | Aceptación de UI |
+| ES-F02-03 | Cola y detalle administrativo implementados | Aceptación de UI y rendimiento actual |
+| ES-F02-04 | Reserva/asignación recuperables implementadas | Recorrido publicado del consumidor |
+| ES-F02-05 | Continuidad estricta implementada; espacios históricos separados | Recorrido publicado y aceptación de UI |
+| ES-F02-06 | Transferencia persistente implementada | Recorrido publicado |
+| ES-F02-07 | Cancelación recuperable implementada | Ventas real |
+| ES-F02-08 | Auditoría y consulta implementadas | Privilegios desplegados y revisión |
+| ES-F02-09 | Adelanto y regresiones implementados | Aceptación publicada |
+
+La tabla de enlaces siguiente conserva los estados del corte histórico de noviembre; para el estado vigente se utiliza la matriz anterior y el registro común.
+
 | ID | Comportamiento | Especificación | Estado |
 |---|---|---|---|
 | **ES-F02-01** | Recepción de solicitudes de despacho | [Especificación](../especificaciones/ES-F02-01-RecepcionSolicitudDespacho/spec.md) · [Plan](../especificaciones/ES-F02-01-RecepcionSolicitudDespacho/plan.md) · [Tareas](../especificaciones/ES-F02-01-RecepcionSolicitudDespacho/tasks.md) · [Evidencia](../especificaciones/ES-F02-01-RecepcionSolicitudDespacho/evidence.md) | H y semántica D cerrados; CA-01 a CA-13 y T-09/T-10 preparados; publicación normativa G6 e implementación/pruebas G2 pendientes; sin cotización previa; UI propia no aplica |
@@ -75,6 +91,8 @@ Cada carpeta contiene especificación, UI, plan, tareas y evidencia propia.
 
 ## Especificaciones atómicas de F-05
 
+Ampliación de ES-F05-05: validación remota de la cuenta solo al vincular, con `usuarios:leer`. Las comprobaciones locales del nuevo incremento se registran en su evidencia; los resultados previos de CI de la tabla no certifican todavía el grant ni el recorrido con G7 real.
+
 | ID | Comportamiento | Especificación | Estado |
 |---|---|---|---|
 | **ES-F05-01** | Registrar un nuevo repartidor | [Especificación](../especificaciones/ES-F05-01-RegistrarRepartidor/spec.md) · [UI](../especificaciones/ES-F05-01-RegistrarRepartidor/ui.md) · [Plan](../especificaciones/ES-F05-01-RegistrarRepartidor/plan.md) · [Tareas](../especificaciones/ES-F05-01-RegistrarRepartidor/tasks.md) · [Evidencia](../especificaciones/ES-F05-01-RegistrarRepartidor/evidence.md) | Implementación contrastada y CI aprobado; Seguridad real y aceptación humana pendientes |
@@ -88,6 +106,8 @@ Cada carpeta contiene especificación, UI, plan, tareas y evidencia propia.
 | **ES-F05-09** | Cambiar estado de furgoneta | [Especificación](../especificaciones/ES-F05-09-CambiarEstadoFurgoneta/spec.md) · [UI](../especificaciones/ES-F05-09-CambiarEstadoFurgoneta/ui.md) · [Plan](../especificaciones/ES-F05-09-CambiarEstadoFurgoneta/plan.md) · [Tareas](../especificaciones/ES-F05-09-CambiarEstadoFurgoneta/tasks.md) · [Evidencia](../especificaciones/ES-F05-09-CambiarEstadoFurgoneta/evidence.md) | Implementación contrastada y CI aprobado; Seguridad real y aceptación humana pendientes |
 
 ## Requisitos transversales
+
+La integración de contraseñas para ambas apps de Despacho se referencia en [ES-F03-01](../especificaciones/ES-F03-01-AccesoHabilitacionRepartidor/spec.md), CA-05/06, y contrato externo §8.7. La titularidad de credenciales, correo y pantalla de restablecimiento sigue en G7; no crea una funcionalidad de administración de identidades en Despacho.
 
 La gestión de estados del despacho y el seguimiento del pedido en ruta se especifican como requisitos transversales (RT-01 a RT-04) en la sección 6 de [overview.md](../overview.md). No constituyen una funcionalidad independiente.
 

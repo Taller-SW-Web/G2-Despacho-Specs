@@ -1,10 +1,10 @@
 # Evidencia de ES-F02-08: Registrar la trazabilidad de las operaciones
 
-**Estado:** Auditoría y protección UPDATE/DELETE de Flyway V8 verificadas con PostgreSQL desechable. Revisión de privilegios reales de despliegue pendiente.
+**Estado actual:** Auditoría implementada y consulta administrativa incorporada; [trazabilidad y ejecución del 09/12/2026](./evidencia/cierre-20261209.md). Los registros inferiores son antecedentes. Privilegios desplegados y aceptación pendientes.
 
 **Responsable de verificación:** Tarqui.
 
-**Última verificación funcional:** No ejecutada.
+**Última verificación backend:** 09/12/2026, suites y consulta del historial en el registro común. Privilegios desplegados no comprobados.
 
 ## 1. Versión y entorno verificados
 

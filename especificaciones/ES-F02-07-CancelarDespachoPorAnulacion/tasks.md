@@ -2,7 +2,7 @@
 
 **Responsable de coordinación:** Tarqui.
 
-**Estado:** Pendiente de implementación.
+**Estado:** Backend implementado. [Conciliación por criterio y verificación actual](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Listas inferiores históricas; Ventas real y aceptación pendientes.
 
 **Plan de origen:** [plan.md](./plan.md), preparado el 16/10/2026.
 

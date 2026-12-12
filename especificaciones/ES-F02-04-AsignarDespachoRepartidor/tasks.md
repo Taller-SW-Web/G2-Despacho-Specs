@@ -2,7 +2,7 @@
 
 **Responsable de coordinación:** Tarqui.
 
-**Estado:** Ejecución parcial; modal con barras verificado localmente, integración backend/nube y aceptación pendientes.
+**Estado:** Backend implementado. [Conciliación por criterio y verificación actual](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Listas inferiores históricas; UI simulada no acredita aceptación publicada.
 
 **Avance 30/10/2026:** el modal consume ocupación y límites obligatorios de F-06 y reutiliza CR-20/CR-11, sin calcular límites ficticios. Búsqueda por placa y rechazo tridimensional conservados. La tabla histórica inferior requiere reconciliación por criterio al ejecutar la integración real; no se atribuye aceptación externa a fixtures. Ver [evidence.md](./evidence.md).
 

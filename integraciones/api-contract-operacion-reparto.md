@@ -73,6 +73,8 @@ Los comandos que cambian estado requieren `Idempotency-Key` UUID v4. La misma cl
 
 ### 3.1. Consultar ruta, detalle y resumen
 
+**Orden operativo aprobado el 09/12/2026:** en la lista de ruta propia, `secuenciaRuta` es el ordinal continuo `1..N` de la fotografía vigente, ordenada por los espacios recibidos desde Gestión. Retirar una parada no reescribe sus proyecciones ni el historial. El detalle individual conserva el espacio persistido de la proyección; no se utiliza para construir posiciones del PUT administrativo. La definición de reordenamiento pertenece únicamente a Gestión §3.2.1.
+
 `GET /api/v1/repartidor/mi-ruta` devuelve la jornada activa de hoy en `America/Bogota`. Si no hay jornada activa, responde `200` con `idJornada: null`, `estadoOperativo: "FUERA_DE_TURNO"` y `despachos: []`. La lista respeta la secuencia de F-02.
 
 ```json
@@ -310,10 +312,15 @@ La vinculación recibe exclusivamente:
 {"usuarioId":"2f31c1b1-7568-41b8-bf91-342db68431df"}
 ```
 
-La cuenta debe haber sido creada por el canal administrativo de Seguridad, conforme al [contrato externo §8.4](./api-contract.md#84-creación-y-vinculación-de-un-usuario-repartidor). El módulo asocia el UUID localmente y no prueba por sí mismo la activación remota de la cuenta.
+La cuenta debe haber sido creada por el canal administrativo de Seguridad. Antes de un vínculo nuevo se comprueba ID coincidente y estado `ACTIVO` mediante la [consulta externa de §8.4](./api-contract.md#84-creación-y-vinculación-de-un-usuario-repartidor). La llamada se hace sin transacción local; al confirmar se revalida el perfil bajo bloqueo y se conserva la unicidad con auditoría atómica.
 
 - Perfil activo y pendiente: guarda el identificador único y cambia a `VINCULADO`, con auditoría.
 - Mismo identificador ya asociado al mismo perfil activo: `204` sin duplicar auditoría.
+- Esa repetición no llama a G7, aunque esté caído; no es una nueva comprobación global.
+- Cuenta inexistente o no activa: `409 DESP_ERROR_USUARIO_NO_HABILITADO`, sin distinguir públicamente ambos casos.
+- Falta de credencial/grant, rechazo `401/403` de G7, timeout, redirección, límite o error técnico: `503 DESP_ERROR_SEGURIDAD_NO_DISPONIBLE`. No se convierte en `401` del gestor ni se confirma el vínculo.
+- Respuesta de identidad estructuralmente inválida, estado desconocido o ID distinto: `502 DESP_ERROR_RESPUESTA_SEGURIDAD_INVALIDA`.
+- Estas condiciones no crean vínculo ni auditoría de éxito. No se realizan consultas remotas en jornadas/entregas ni se garantiza sincronización posterior a la lectura.
 - Cuenta ya asociada a otro perfil, cambio de cuenta sobre un perfil vinculado o perfil inactivo: `409`.
 - UUID inválido o ausente: `400`. Perfil inexistente: `404`.
 - No existen los estados locales `PENDIENTE_ACTIVACION` o `ERROR`, ni un comando de creación automática o reintento de provisión en F-05.

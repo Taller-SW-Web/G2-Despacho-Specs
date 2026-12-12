@@ -32,7 +32,7 @@
   - Ventas no envía peso, volumen, cantidad de paquetes ni fecha comprometida.
   - El sistema resuelve la zona con F-01 y valida que esté `ACTIVO`. Si no tiene cobertura activa, responde `422 Unprocessable Entity` (`DESP_ERROR_SIN_COBERTURA`).
   - Consulta en lote a Productos y Ofertas los datos físicos vigentes: calcula `pesoTotalKg` y `volumenTotalM3`. Si un SKU no existe o faltan datos físicos, responde `422` (`DESP_ERROR_PRODUCTO_NO_ENCONTRADO` / `DESP_ERROR_DATOS_FISICOS_INCOMPLETOS`). Si Productos no está disponible, responde `503` (`DESP_ERROR_PRODUCTOS_NO_DISPONIBLE`).
-  - Fija `cantidadPaquetes = 1` y calcula `fechaProgramada` a partir del plazo de la zona y el calendario de operaciones.
+  - Fija `cantidadPaquetes = 1` y calcula `fechaProgramada` a partir del plazo de la zona. Calendario aprobado el 09/12/2026: fecha de Lima y días posteriores de lunes a viernes, sin feriados ni corte; plazo cero conserva hoy incluso en fin de semana.
   - Genera código operativo único (`DSP-XXXXXX`) y código de rastreo público (`TRK-XXXXX`).
   - Idempotencia: una solicitud repetida para el mismo `idPedido` o con la misma clave devuelve el despacho existente con HTTP `200 OK` sin duplicarlo.
   - No exige cotización previa ni lee o escribe `cotizaciones` para recibir el pedido; consulta el perfil físico vigente por la operación canónica del [contrato externo §5.2](../../integraciones/api-contract.md#52-integración-de-despacho-con-productos-y-ofertas).

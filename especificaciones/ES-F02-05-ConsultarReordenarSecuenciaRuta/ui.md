@@ -2,7 +2,7 @@
 
 **Responsable:** Tarqui.
 
-**Estado:** Consulta y edición del subconjunto seguro implementadas localmente; huecos históricos bloqueados hasta aclaración, sin cerrar la aceptación integral (EV-04 de evidencia).
+**Estado:** Contrato actualizado el 09/12/2026: consulta y edición de ordinales continuos `1..N`; los huecos de espacios persistidos no se exponen como huecos operativos. Se conserva el bloqueo de paradas iniciadas/cerradas y de comandos pendientes. La aceptación de la UI con el proveedor actualizado sigue pendiente; EV-04 conserva su alcance histórico.
 
 **Aplicabilidad:** Pestaña "Rutas por repartidor" dentro del Panel de Programación (`/programacion`).
 

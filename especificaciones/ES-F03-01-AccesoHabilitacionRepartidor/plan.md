@@ -1,5 +1,7 @@
 # Plan de ES-F03-01: Acceso y habilitación operativa del repartidor
 
+Incremento de contraseñas compartido con Administración: transporte `crearPasswordSeguridad` separado del cliente de negocio (sin refresco/reenvío ante `401`); componente `PasswordCuenta` reutilizado en ambas apps; Gateway publica únicamente política, solicitud y cambio con JWT humano. La pantalla de restablecimiento y el token del enlace permanecen en G7 por decisión del usuario. No se modifica el proveedor ni se agregan dependencias npm. Ver contrato externo §8.7 y evidencia del incremento.
+
 **Responsable:** Max Rojas
 
 **Estado:** Borrador

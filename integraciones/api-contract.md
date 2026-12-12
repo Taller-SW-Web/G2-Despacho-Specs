@@ -633,6 +633,8 @@ Cuando la transición de `FALLIDO` a `PENDIENTE_ASIGNACION` conserva `nuevaFecha
 
 ### 7.1. Crear un despacho para un pedido listo para entrega
 
+**Calendario aprobado el 09/12/2026:** fecha de servidor en `America/Lima`; el plazo suma días posteriores de lunes a viernes, sin excluir feriados ni aplicar hora de corte. Plazo cero conserva hoy incluso en fin de semana. La cotización de F-01 y la recepción de F-02 usan la misma política. La contingencia de Productos permanece limitada a §5.2.2 y no acredita validación física real.
+
 - **Método:** `POST`
 - **Ruta:** `/api/v1/despachos`
 - **Autenticación:** token de servicio con `tipo=servicio`, `sub=modulo-ventas`, `aud=api-despacho` y scope `despachos:crear`.
@@ -896,6 +898,7 @@ El flujo de vinculación esperado, pendiente de confirmación operativa por Segu
 1. F-05 registra al repartidor local con `vinculacion=PENDIENTE`.
 2. Un `ADMIN_SISTEMA` crea su cuenta en Seguridad mediante el procedimiento administrativo que ese módulo defina.
 3. Despacho recibe el `usuario_id` generado por Seguridad y lo asocia al repartidor local.
+   Antes de una asociación nueva, Operación consulta `GET /api/v1/usuarios/{id}` de G7 con token propio `client_credentials` de `modulo-despacho` y `usuarios:leer`. Consume únicamente ID y estado; exige correspondencia del ID y `ACTIVO`, sin rol `REPARTIDOR`. No solicita `usuarios:leer:documento`, no copia los datos personales ni reenvía el JWT del gestor. La repetición del mismo vínculo confirmado no consulta G7. Errores públicos y atomicidad local: [Operación §4.1.3](./api-contract-operacion-reparto.md#413-vinculación-manual-y-baja-local).
 4. Cuando llega un token humano, el backend utiliza su claim `sub` para localizar al repartidor vinculado.
 5. El acceso a rutas y operaciones de campo depende del estado local del repartidor y de la propiedad del recurso.
 
@@ -917,7 +920,7 @@ Seguridad ha previsto publicar estos cambios mediante RabbitMQ, pero el contrato
 
 Base documental: kit de integración de G7 §7, SPEC-05, SPEC-06, SPEC-09 y `specs/contrato-api/openapi.yaml` v1.1.0, copia facilitada el 05/11/2026. El OpenAPI indica `revision-local-no-publicada`; esta revisión no acredita publicación ni disponibilidad del servidor. El adaptador humano de G2 se prepara contra esa forma; la integración real y la aceptación siguen pendientes.
 
-Todas las rutas siguientes parten de `/api/v1/auth`, en el origen de Seguridad. Los cuerpos de `POST` son JSON. El Gateway publica exclusivamente estas operaciones humanas, sin exponer por ello la emisión de tokens de servicio ni el buzón de pruebas.
+Todas las rutas de la tabla siguiente parten de `/api/v1/auth`, en el origen de Seguridad. Los cuerpos de `POST` son JSON. El Gateway publica estas operaciones humanas y las de contraseñas de §8.7, sin exponer por ello la emisión de tokens de servicio ni el buzón de pruebas.
 
 | Operación | Entrada | Respuesta |
 |---|---|---|
@@ -937,6 +940,19 @@ Acceso, refresco, usuario y desafío se mantienen en memoria; recargar exige log
 El doble `seguridad-local` reproduce este intercambio para Compose. Mantiene estado efímero y un buzón de códigos aleatorios accesible mediante `POST /pruebas/codigo-otp` con `challengeToken`, exclusivamente para desarrollo. El proxy Vite lo muestra en ambas apps solo en modo local; no es una operación de G7 ni una ruta pública del Gateway. Las herramientas antiguas pueden seguir usando el formulario `usuario`/`clave` del emisor local; el gestor recibe igualmente un desafío, nunca tokens antes de completarlo. El emisor no crea perfiles F-05 ni modifica las bases de negocio.
 
 Pendientes externos: confirmar revisión contractual desplegada, ambiente y CORS; habilitar cuentas/activación/entrega de OTP y proporcionar los UUID de los repartidores. `VITE_SEGURIDAD_URL` cambia el origen del adaptador compartido `packages/cliente-api/src/sesion.ts`; si se mantiene el proxy Gateway, se configura `SEGURIDAD_URL` del backend. Las credenciales técnicas entre servicios se resuelven por separado.
+
+### 8.7. Contraseñas: recuperación y cambio desde Despacho
+
+Fuente propietaria: OpenAPI de G7, SPEC-07 y SPEC-08. Despacho consume las operaciones sin modificar Seguridad. En ambas apps se solicita el correo desde el login y se cambia la contraseña desde la sesión.
+
+- `GET /api/v1/password/politica`: público; descargar requisitos vigentes para orientar al titular, sin inventar valores si falla. G7 valida la contraseña definitivamente.
+- `POST /api/v1/password/recuperar`: público, enviar `correo` y `canalOrigen=WEB`. El `202` no confirma existencia de cuenta. Ante `429 DEMASIADAS_SOLICITUDES`, respetar `Retry-After`; no reintentar automáticamente.
+- El correo y su enlace son generados por G7. El usuario autorizó **usar la pantalla existente de G7 para restablecer**: Despacho no recibe el token del enlace ni implementa pantalla o proxy de `/password/restablecer`. No se envía una URL de retorno arbitraria ni un canal inventado. El retorno WEB configurado por G7 no se presupone como login de Despacho.
+- `POST /api/v1/password/cambiar`: JWT humano del titular, `contrasenaActual` y `nuevaContrasena`. `204` conserva la sesión actual; G7 revoca las demás. Se rechazan tokens de servicio en el Gateway.
+- Un `401 CREDENCIALES_INVALIDAS` indica contraseña actual incorrecta: mostrar el error, no refrescar automáticamente, reenviar el POST ni cerrar la sesión por ese código. Un `TOKEN_INVALIDO` exige iniciar sesión nuevamente. Un `422 POLITICA_INCUMPLIDA` permite corregir la contraseña.
+- Transporte dedicado sin reintentos, `cache: no-store`, sin cookies ni almacenamiento de secretos. Limpiar campos de contraseña tras el envío y al cerrar. No registrar cuerpos, tokens del enlace ni contraseñas.
+- Las apps usan `VITE_SEGURIDAD_URL` si está configurado, o el Gateway existente. El Gateway usa `SEGURIDAD_URL` y APIM existentes. Gestión y Operación no participan.
+- La activación real requiere URL de Seguridad y entrega de correo/enlace de G7 operativas. El doble local no implementa contraseñas: no presentar su error como prueba de recuperación real. Configurar G7 autorizado para probar correo.
 
 ## 9. Reglas de idempotencia y concurrencia
 

@@ -1,5 +1,7 @@
 # UI de ES-F05-05: Vincular repartidor con Seguridad y Usuarios
 
+La creación del vínculo valida ahora la cuenta en G7. Ante rechazo de cuenta no habilitada o fallo de consulta (`409`, `502`, `503`, definidos en Operación §4.1.3), conservar el UUID introducido, mostrar el error y no presentar la vinculación como confirmada. No generar reintentos automáticos ni ofrecer alta/provisión remota; la repetición del mismo vínculo confirmado sigue siendo idempotente. Esta actualización contractual no acredita una ejecución nueva de navegador.
+
 **Responsable:** Rhamses.
 
 **Estado:** Borrador; revisión visual y aceptación por criterio pendientes.

@@ -4,7 +4,7 @@
 
 **Responsable:** Tarqui.
 
-**Estado:** Consumidor implementado y verificado localmente con API simulada; integración persistente y aceptación reales pendientes (EV-04).
+**Estado:** Transferencia persistente y consumidor implementados; comprobaciones backend en [registro F-02](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Aceptación publicada pendiente.
 
 **Actor principal:** Gestor de Despacho (aplicación web administrativa).
 

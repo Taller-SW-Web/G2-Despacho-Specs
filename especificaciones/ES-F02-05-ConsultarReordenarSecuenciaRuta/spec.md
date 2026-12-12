@@ -4,7 +4,9 @@
 
 **Responsable:** Tarqui.
 
-**Estado:** Consulta e incremento seguro de reordenamiento implementados localmente; verificación del proveedor real y aclaración de huecos históricos pendientes (EV-04).
+**Estado:** Continuidad estricta aprobada el 09/12/2026 e implementada localmente; validación y aceptación según evidencia del incremento.
+
+**Decisión de secuencia:** `posicion` representa el ordinal operativo `1..N` de la fotografía vigente, separado del espacio persistido e historial. Cancelación/reasignación puede cambiar la composición y los ordinales visibles, no la posición histórica de una parada iniciada/cerrada. Dentro de un PUT, estas paradas mantienen su ordinal. El transporte se define en Gestión §3.2.1.
 
 **Actor principal:** Gestor de Despacho (aplicación web administrativa).
 

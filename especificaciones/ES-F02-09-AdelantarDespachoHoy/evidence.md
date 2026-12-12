@@ -2,6 +2,8 @@
 
 ## 1. Alcance
 
+Regresión backend actual: [registro del 09/12/2026](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Los resultados de interfaz inferiores conservan su alcance histórico.
+
 Ramas locales: Docs `docs/f02-adelantar-despachos` desde `main`; backend y frontend `feature/f02-adelantar-despachos` desde `develop`. Sin push, despliegue ni aceptación humana.
 
 - Frontend: commit local `c4f06f4`, basado en `f53c3ff`.

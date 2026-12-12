@@ -4,7 +4,7 @@
 
 **Responsable:** Tarqui.
 
-**Estado:** Preparación SDD completada; implementación y verificación pendientes.
+**Estado:** Backend implementado con recuperación durable; comprobaciones en [registro F-02](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Ventas real y aceptación pendientes.
 
 **Actor principal:** Módulo de Ventas y Postventa (token de servicio).
 

@@ -1,5 +1,7 @@
 # Tareas de ES-F03-01: Acceso y habilitación operativa del repartidor
 
+Incremento compartido de contraseñas (CA-05/06): transporte aislado, componente común, montaje en ambas apps y proxy del Gateway implementados. Restablecimiento delegado a pantalla G7; no se modifica el proveedor. Resultados y pendientes en [evidence.md](./evidence.md). El resto de tareas mantiene su alcance previo.
+
 **Responsable:** Max Rojas
 
 **Estado:** En curso; incremento de sesión escrito, sin ejecutar verificaciones.

@@ -2,7 +2,7 @@
 
 **Responsable de coordinación:** Tarqui.
 
-**Estado:** Consumidor de consulta y reordenamiento seguro implementado localmente; integración real y regla de huecos pendientes.
+**Estado:** Continuidad estricta aprobada e implementada. [Conciliación por criterio y verificación actual](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Listas inferiores históricas; aceptación del consumidor pendiente.
 
 **Plan de origen:** [plan.md](./plan.md), preparado el 16/10/2026.
 

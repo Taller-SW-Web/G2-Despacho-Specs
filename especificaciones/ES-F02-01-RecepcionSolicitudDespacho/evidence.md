@@ -1,10 +1,10 @@
 # Evidencia de ES-F02-01: Recepción de solicitudes de despacho
 
-**Estado:** Recepción y validación estricta de lote implementadas en `feature/f02-cierre-criterios`; regresión local con PostgreSQL aprobada. Homologación bilateral y aceptación pendientes.
+**Estado actual:** Backend implementado; [trazabilidad y ejecución del 09/12/2026](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Los registros inferiores conservan su fecha histórica; G6/G7 reales y aceptación siguen pendientes.
 
 **Responsable de verificación:** Tarqui.
 
-**Última verificación funcional:** No ejecutada.
+**Última verificación backend:** 09/12/2026, registro común enlazado arriba. Integración externa no ejecutada; los registros siguientes son antecedentes.
 
 ## 1. Versión y entorno verificados
 

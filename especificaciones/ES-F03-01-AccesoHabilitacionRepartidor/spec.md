@@ -84,6 +84,11 @@ Permitir el ingreso a la vista de campo solo a usuarios cuyo `sub` esté vincula
 - **CUANDO** accede a la aplicación.
 - **ENTONCES** puede consultar su ruta y su resumen del día, y toda transición se rechaza con `409 Conflict` informando que su turno no está activo.
 
+Ampliación de acceso compartida con la app administrativa: recuperación y cambio de contraseña según [contrato externo §8.7](../../integraciones/api-contract.md#87-contraseñas-recuperación-y-cambio-desde-despacho). La recuperación termina en la pantalla existente de G7, no en Despacho. No modifica habilitación F-05/F-06.
+
+- **CA-05:** al solicitar recuperación, mostrar confirmación neutral tras `202`, respetar el límite de G7 y no enviar token humano ni revelar existencia de cuenta.
+- **CA-06:** con sesión humana, consultar política vigente y cambiar contraseña con la actual. Ante contraseña incorrecta no renovar ni reenviar automáticamente; no dar por terminada la sesión por ese error. Ante éxito limpiar secretos y conservar la sesión actual.
+
 ## 7. UI, backend y requisitos no funcionales
 
 - UI: detallada en [ui.md](./ui.md).

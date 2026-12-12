@@ -43,6 +43,8 @@ Asociar el perfil local activo a una cuenta previamente creada por Seguridad med
 
 ## 4. Backend, persistencia e integraciones
 
+Incremento autorizado: consulta de identidad solo al vincular. `ConsultaUsuarioSeguridad` es el puerto y `UsuarioSeguridadHttp` su adaptador; reutiliza `DestinoSeguridad` (incluido APIM) y `ProveedorTokenServicio` con `usuarios:leer`. `GestorFlota.vincular` suspende transacciones, hace lectura previa y consulta remota, y usa una transacción breve para bloquear/revalidar y confirmar vínculo/auditoría. Las repeticiones ya confirmadas no dependen de G7. No se requieren migraciones, roles nuevos ni cambios de G7. CA-08/09/10 amplían esta revisión; las observaciones inferiores sobre asociación exclusivamente local son antecedentes del incremento anterior.
+
 - Entrada: `PUT /api/v1/repartidores/{idRepartidor}/vinculacion`; validar identidad y rol antes de consultar o modificar datos.
 - Caso de uso y datos: La implementación existente asocia un UUID único al perfil y audita el cambio; no crea cuentas globales, no conserva contraseñas y no demuestra activación remota.
 - Propietario: Operación de Reparto y Flota, datos `repartidores`; no consultar la base de Gestión.

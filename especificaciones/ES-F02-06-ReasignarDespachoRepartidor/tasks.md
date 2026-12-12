@@ -2,7 +2,7 @@
 
 **Responsable de coordinación:** Tarqui.
 
-**Estado:** Consumidor implementado localmente; backend persistente, identidad interna y ensayo publicado pendientes.
+**Estado:** Transferencia persistente implementada. [Conciliación por criterio y verificación actual](../ES-F02-08-RegistrarTrazabilidadOperaciones/evidencia/cierre-20261209.md). Listas inferiores históricas; ensayo publicado pendiente.
 
 **Plan de origen:** [plan.md](./plan.md), preparado el 16/10/2026.
 

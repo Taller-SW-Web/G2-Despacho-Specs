@@ -98,7 +98,7 @@ Verificar además selección del cliente HTTP con perfil normal, token ausente/i
 | ID | Decisión o pregunta | Fuente y motivo | Responsable | Bloquea |
 |---|---|---|---|---|
 | DT-01 | Resuelto localmente: cobertura `200` sin tipo/costo/plazo ni llamada a Productos cuando falta tarifa | Gestión §3.1, precisión del 05/11 | Valqui con Backend y consumidores | Verificación de canales reales pendiente |
-| DT-02 | Redondeo y términos derivados resueltos por decisión del usuario y modelo; calendario operativo pendiente | F-01 RF-03; V8 y detalle histórico | Valqui con Arquitectura y canales | Aceptación del calendario; cálculo y escritor locales verificados |
+| DT-02 | Resuelto el 09/12/2026 por el usuario: calendario lunes a viernes, fecha de Lima, sin feriados ni corte; plazo cero conserva hoy | Regla compartida con ES-F02-01; redondeo previo conservado | Valqui con Arquitectura y canales | Aceptación integrada de consumidores pendiente, no decisión de calendario |
 | DT-03 | Lector y tarifa verificados en PostgreSQL desechable; prioridad distrital y alternativa postal documentadas | Gestión §3.1 y pruebas de F-01 | Valqui con Arquitectura | Consumo remoto de Operación y entorno persistente pendientes |
 | DT-04 | Acordar tasa, timeout, caché y medición de menos de 100 ms con Productos | F-01 §§4.1 y 8; contrato §11 | Valqui con DevOps y Productos | I-03 y rendimiento |
 | DT-05 | Disponer de tokens, permisos y entorno de Productos; verificar consumo de canales | Contrato §§5.2, 8 y 11 | Valqui con Seguridad, Productos y canales | I-02 real e I-03 |
