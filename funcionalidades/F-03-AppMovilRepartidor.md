@@ -240,6 +240,12 @@ El sistema DEBE garantizar que ningún despacho quede en `ASIGNADO` ni `EN_CAMIN
 - **CUANDO** se ejecuta el proceso automático.
 - **ENTONCES** se aplica el tratamiento de CA-23 y el historial identifica la operación como automática.
 
+#### CA-24A. Regularización manual de una jornada anterior
+
+- **DADO** una jornada de un día anterior que sigue activa con despachos en `ASIGNADO` o `EN_CAMINO`.
+- **CUANDO** el gestor de despacho confirma «Regularizar y cerrar» desde el monitoreo.
+- **ENTONCES** se aplica el tratamiento de CA-23, el historial identifica la operación como manual con el gestor como ejecutor y la jornada se cierra como `GESTOR_DESPACHO` ([ES-F03-09](../especificaciones/ES-F03-09-RegularizacionManualJornada/spec.md)).
+
 #### CA-25. Cierre sin pendientes
 
 - **DADO** que ningún despacho de la jornada está en `ASIGNADO` ni `EN_CAMINO`.
@@ -369,7 +375,7 @@ La decisión técnica sobre fotografías y sus posibles ampliaciones están cent
 | CA-12 a CA-14 | Ejecutar transiciones válidas, inválidas y sobre despachos reasignados o cancelados. | Unitaria e integración | Cambio aplicado o `409` con estado conservado. |
 | CA-15 a CA-18 | Entregar con evidencia válida, sin evidencia, con almacenamiento caído y con archivo inválido. | Unitaria, integración y frontend | `ENTREGADO` solo con evidencia persistida. |
 | CA-19 a CA-22 | Registrar incidencias con y sin motivo, cortar la red y repetir la operación. | Unitaria e integración | Contador incrementado una sola vez. |
-| CA-23 a CA-25 | Cerrar jornada con pendientes, por corte automático y sin pendientes. | Integración con proceso programado | `NO_INTENTADO` sin consumir intentos y repartidor `FUERA_DE_TURNO`. |
+| CA-23 a CA-25 | Cerrar jornada con pendientes, por corte automático, por regularización del gestor (CA-24A) y sin pendientes. | Integración con proceso programado | `NO_INTENTADO` sin consumir intentos y repartidor `FUERA_DE_TURNO`. |
 | CA-26 | Consultar el resumen tras una jornada mixta. | Integración | Cifras coincidentes con el historial. |
 | CA-27 a CA-29 | Consultar evidencias con usuarios autorizados y no autorizados. | Integración de seguridad | Evidencia disponible solo para autorizados. |
 | CA-30 | Consultar el catálogo. | Integración | Motivos seleccionables sin `NO_INTENTADO`. |

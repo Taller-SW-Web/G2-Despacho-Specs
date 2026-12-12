@@ -17,7 +17,7 @@ Garantizar que ningún despacho quede en `ASIGNADO` ni `EN_CAMINO` al terminar l
 ## 2. Alcance
 
 - Incluye: cierre manual con advertencia, corte automático de respaldo, transición masiva a `FALLIDO` / `NO_INTENTADO`, solicitud de cierre de turno a F-05, lista de paquetes a devolver y resumen de la jornada.
-- Fuera de alcance: recepción física de los paquetes devueltos (F-04); gestión de jornadas y turnos más allá de solicitar el cierre (F-05); elección de la hora para producción; regularización manual de excepciones; reportes de flota o de otros repartidores y exportación del resumen.
+- Fuera de alcance: recepción física de los paquetes devueltos (F-04); gestión de jornadas y turnos más allá de solicitar el cierre (F-05); elección de la hora para producción; regularización manual de excepciones (la de jornadas anteriores la cubre [ES-F03-09](../ES-F03-09-RegularizacionManualJornada/spec.md)); reportes de flota o de otros repartidores y exportación del resumen.
 
 ## 3. Actor, precondiciones y resultados
 

@@ -20,7 +20,7 @@ Catálogo del OpenAPI de **Operación de Reparto y Flota**, presentado con Scala
 | `Operación · F-03 · Evidencias` | Público por Gateway / perfil autorizado o gestor según operación | [§3.2](#32-autorizar-la-carga-de-evidencia), [§3.5](#35-autorizar-la-lectura-de-evidencia) | `ControladorAutorizacionEvidencia`, `ControladorLecturaEvidencia` |
 | `Operación · F-05 · Administración · Repartidores` | Público por Gateway / gestor | [§4.1](#41-repartidores-y-furgonetas) | `ControladorRepartidores` |
 | `Operación · F-05 · Administración · Furgonetas` | Público por Gateway / gestor | [§4.1](#41-repartidores-y-furgonetas) | `ControladorFurgonetas` |
-| `Operación · F-06 · Administración · Jornadas y capacidad` | Público por Gateway / gestor | [§4.2](#42-jornadas-y-monitoreo) | `ControladorJornadas` |
+| `Operación · F-06 · Administración · Jornadas y capacidad` | Público por Gateway / gestor | [§4.2](#42-jornadas-y-monitoreo) | `ControladorJornadas`, `ControladorRegularizacionJornadas` |
 | `Operación · F-06 · Repartidor · Contexto de jornada` | Público por Gateway / perfil local vinculado | [§4.2](#42-jornadas-y-monitoreo) | `ControladorJornadaPropia`, contexto propio |
 | `Operación · F-06 · Interna · Reservas y transferencias` | Privado / Gestión | [§5.1](#51-gestión-consulta-y-reserva-capacidad-en-operación), [§5.2](#52-gestión-libera-una-reserva-en-operación), [§5.5](#55-gestión-transfiere-una-reserva-en-operación) | `ControladorCapacidadInterna`, reservas, liberaciones y transferencias |
 | `Operación · Transversal · Interna · Proyecciones` | Privado / Gestión | [§5.3](#53-gestión-comunica-el-estado-confirmado-a-operación) | `ControladorCapacidadInterna`, proyección |
@@ -220,7 +220,7 @@ Motivos permitidos para el repartidor:
 - `ZONA_INACCESIBLE`.
 - `PAQUETE_DANADO`.
 
-`NO_INTENTADO` es exclusivo del cierre manual o automático de jornada.
+`NO_INTENTADO` es exclusivo del cierre manual o automático de jornada y de la regularización de jornadas anteriores por el gestor (§4.2.1).
 
 ### 3.5. Autorizar la lectura de evidencia
 
@@ -371,6 +371,7 @@ Proveedor F-06: Operación. Las rutas administrativas requieren JWT `tipo=acceso
 | `POST` | `/api/v1/jornadas` | `201` con jornada creada y `Location` |
 | `GET` | `/api/v1/jornadas/{idJornada}` | `200` con jornada, ocupación y despachos proyectados |
 | `POST` | `/api/v1/jornadas/{idJornada}/cierre` | `200` con cierre confirmado, idempotente |
+| `POST` | `/api/v1/jornadas/{idJornada}/regularizacion` | `200` con la jornada anterior regularizada y cerrada, idempotente (ES-F03-09) |
 | `GET` | `/api/v1/flota/monitoreo` | `200` con página, resumen global e instante de consulta |
 | `GET` | `/api/v1/repartidores/disponibles` | `200`, objeto `repartidores` con candidatos |
 | `GET` | `/api/v1/repartidor/jornada` | `200`, contexto propio; requiere perfil activo/vinculado, sin rol global ficticio |
@@ -384,13 +385,15 @@ Se exige perfil activo/vinculado, vehículo disponible y ausencia de otra jornad
 
 El cierre administrativo no recibe cuerpo. Rechaza despachos `ASIGNADO`/`EN_CAMINO` y reservas activas todavía sin una proyección terminal confirmada con `409`; F-03 es responsable de resolver sus pendientes como `NO_INTENTADO` antes del cierre. Conserva reservas de retornos y proyecciones, no reabre turnos ni inventa liberaciones. Repetir un cierre devuelve el primer resultado sin cambiar instante ni duplicar auditoría. La existencia de una reserva histórica activa impide reutilizar el recurso hasta su liberación confirmada.
 
+**Regularización de jornadas anteriores (ES-F03-09).** `POST /api/v1/jornadas/{idJornada}/regularizacion` no recibe cuerpo (`400` si lo hay) y exige `GESTOR_DESPACHO` y `sub` UUID. Solo aplica a una jornada `ACTIVA` con fecha anterior a hoy en `America/Bogota`; la de hoy responde `409 DESP_ERROR_CONFLICTO_JORNADA` sin llamar a Gestión. Es la excepción explícita a la regla anterior: la ejecuta el módulo F-03 de Operación, no F-06. Cada despacho `ASIGNADO` o `EN_CAMINO` se resuelve en Gestión como `FALLIDO` con motivo `NO_INTENTADO`, sin fotografía ni incremento del contador, con origen `MANUAL` y el `sub` del gestor como ejecutor, usando una clave derivada de forma estable de la jornada y del despacho. Después se cierra con las validaciones de este apartado, `tipo_cierre=GESTOR_DESPACHO` y auditoría `CIERRE_JORNADA`, y responde `200` con el recurso Jornada. Si una transición falla responde `503`; si queda carga sin proyección terminal, `409`; en ambos casos la jornada sigue abierta y se puede repetir. Una jornada ya cerrada devuelve su estado sin cambios.
+
 Jornada: `idJornada`, `idRepartidor`, `idFurgoneta`, `placa`, `idZona`, `fecha`, `estado` (`ACTIVA`/`CERRADA`), `cerradaEn` (UTC o null), `limites`, `ocupacion`, `capacidadRemanente`, `porcentajeOcupacion`. Las tres capacidades usan `{pesoKg, volumenM3, paquetes}`. Los porcentajes usan `{peso, volumen, paquetes}` y no se recortan silenciosamente a 100. El detalle agrega `despachos` con `idDespacho`, `estado` y `secuenciaRuta`, sin exponer teléfonos o direcciones en el monitoreo.
 
 #### 4.2.2. Consultas y estado derivado
 
 Monitoreo acepta `fecha` ISO (hoy por defecto), `pagina` desde 1, `tamanoPagina` de 1 a 100 (50 por defecto), `estadoOperativo` opcional y `idZona` UUID opcional. Devuelve `contenido`, `pagina`, `tamanoPagina`, `totalElementos`, `totalPaginas`, `resumen` y `consultadoEn` UTC. Cada fila tiene `idRepartidor`, `nombre`, `estadoOperativo` y `jornada` (objeto anterior o null). Incluye los perfiles locales activos; el resumen `{disponible,enRuta,saturado,fueraDeTurno}` cuenta el conjunto completo de fecha/zona antes de filtrar por estado y paginar. No se agrega un total a partir de una sola página. Una jornada activa de fecha anterior debe cerrarse antes de reutilizar el recurso.
 
-La respuesta incluye `jornadasAnterioresActivas` con las jornadas `ACTIVA` de fechas anteriores a hoy en `America/Bogota`, ordenadas de la más antigua a la más reciente. Cada entrada incluye `idJornada`, `fecha` (ISO), `nombreRepartidor`, `placa` y `pendientes` (booleano que indica si la carga impide el cierre administrativo). La lista se devuelve aunque los filtros de fecha, zona, estado y página excluyan esas jornadas de la tabla. Cuando no quedan jornadas anteriores activas, se devuelve una lista vacía. El cierre requiere la confirmación del Gestor y pasa por las validaciones de §4.2.1.
+La respuesta incluye `jornadasAnterioresActivas` con las jornadas `ACTIVA` de fechas anteriores a hoy en `America/Bogota`, ordenadas de la más antigua a la más reciente. Cada entrada incluye `idJornada`, `fecha` (ISO), `nombreRepartidor`, `placa` y `pendientes` (booleano que indica si la carga impide el cierre administrativo). La lista se devuelve aunque los filtros de fecha, zona, estado y página excluyan esas jornadas de la tabla. Cuando no quedan jornadas anteriores activas, se devuelve una lista vacía. El cierre requiere la confirmación del Gestor y pasa por las validaciones de §4.2.1. Con `pendientes=true` la UI ofrece la regularización de §4.2.1 en lugar del cierre.
 
 Ocupación suma exclusivamente reservas `ACTIVA`, incluidas las de paquetes fallidos pendientes de retorno o sincronización. Remanente = límite menos ocupación, sin fabricar capacidad cuando faltan datos. Prioridad del estado: sin jornada activa `FUERA_DE_TURNO`; cualquier límite alcanzado `SATURADO`; si no, algún despacho `EN_CAMINO` implica `EN_RUTA`; en otro caso `DISPONIBLE`.
 
