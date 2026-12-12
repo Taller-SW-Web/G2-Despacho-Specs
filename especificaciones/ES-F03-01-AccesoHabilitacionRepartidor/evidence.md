@@ -8,6 +8,19 @@
 
 ## 1. Versión y entorno
 
+### Ampliación de contraseñas — implementación local
+
+- Frontend en `feature/seguridad-contrasenas`, Gateway en `feature/gateway-contrasenas`, documentación en `docs/integracion-contrasenas`; cambios sin commit. El trabajo previo F-05 y los archivos sin seguimiento se conservan, no pertenecen a este incremento.
+- Política, solicitud de recuperación y cambio de contraseña para ambas apps. El correo lleva a la pantalla de G7; no se implementa restablecimiento en Despacho.
+- Fuente leída: OpenAPI, SPEC-07/08 y controladores de credencial de G7. Ambos repositorios G7 solo se leen.
+- Pruebas: transporte en `Password.test.ts`, componente en `PasswordCuenta.test.tsx`, enrutamiento/autorización en `RutasSesionRenderTests`, navegador en `pruebas/password/recuperacion.spec.ts`.
+- Primeras pasadas detectaron el tipo genérico de autorización de Spring Security, etiquetas accesibles de Mantine y el contexto HTTP del doble G7; corregidos sin omitir pruebas.
+- Resultado final: Gateway `./mvnw clean verify` con Java 21, **46 pruebas, cero fallos/errores/omitidas**. Compartidos `NODE_OPTIONS=--no-experimental-webstorage npm test`: **211 pruebas**. Sesión administrativa `npm run test -w @despacho/administrativo -- src/sesion`: **18 pruebas**. Repartidor `npm run test -w @despacho/repartidor`: **14 pruebas**. `npm run typecheck` y `npm run build` de ambas apps aprobados; se mantiene la advertencia de tamaño de chunks de Vite.
+- Chromium: `npx playwright test --config playwright.password.config.ts`, **6 recorridos aprobados** de recuperación en ambas apps a 390, 1024 y 1440 píxeles. Comprueban confirmación neutral, un único envío, ausencia de token humano, cierre con Escape y ausencia de desbordamiento. Las respuestas son interceptadas; no acreditan correo ni pantalla de G7. El cambio autenticado se comprueba con componente/transporte y Gateway, no con navegador y G7 real.
+- Logs temporales en `/tmp/opencode/password-{gateway-verify-ok,shared-tests-final,admin-tests,repartidor-tests,browser,typecheck,build}.log`; no son enlaces publicados. Comprobados 380 enlaces locales y `git diff --check` de los tres repositorios de Despacho.
+- Sin cambios en `Modulo-de-Seguridad/` ni `Modulo-de-Seguridad-Backend/`: el primero permanece limpio y el segundo conserva únicamente `graphify-out/` sin seguimiento.
+- No se prueba correo real, token del enlace ni revocación de sesiones dentro de G7. Las respuestas interceptadas no certifican esas capacidades.
+
 - Documentos: [spec.md](./spec.md), [ui.md](./ui.md), [plan.md](./plan.md) y [tasks.md](./tasks.md), en la misma revisión.
 - Commits de frontend y backend: pendientes.
 - Entorno: pendiente.

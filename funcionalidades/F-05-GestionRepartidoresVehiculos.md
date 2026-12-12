@@ -23,6 +23,7 @@ Esta funcionalidad incluye:
 - Edición de datos del repartidor.
 - Baja lógica de repartidores con preservación del historial.
 - Asociación manual del repartidor con el UUID de una cuenta creada previamente por el canal administrativo de Seguridad y Usuarios.
+- Al crear un vínculo nuevo, verificar en G7 el ID y estado `ACTIVO` con token propio `usuarios:leer`, conforme a [ES-F05-05](../especificaciones/ES-F05-05-VincularRepartidorConSeguridad/spec.md). No se consulta G7 en repeticiones ya confirmadas, jornadas o entregas.
 - Estados de registro (`ACTIVO`, `INACTIVO`) y estados de vinculación (`PENDIENTE`, `VINCULADO`).
 - Registro de furgonetas con placa, estado y límites de carga (kg, m³ y máximo de paquetes en ruta).
 - Edición de datos y límites de la furgoneta.

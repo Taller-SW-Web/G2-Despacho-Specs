@@ -1,12 +1,25 @@
 # Evidencia de ES-F05-05: Vincular repartidor con Seguridad y Usuarios
 
-**Estado:** Automatización verificada en CI; integración con Seguridad real y aceptación humana pendientes.
+**Estado:** Consulta de cuenta al vincular implementada y verificada localmente; CI del incremento, grant/recorrido con G7 real y aceptación humana pendientes. La evidencia anterior de CI conserva su alcance histórico.
 
 **Responsable de verificación:** Rhamses; revisión humana pendiente.
 
 **Identificación de la verificación:** commits de Git y registros EV.
 
 ## 1. Versión y entorno verificados
+
+### Incremento: consultar G7 al vincular
+
+- Autorizado por el usuario para una vinculación nueva, no para apertura de jornada ni entregas.
+- Backend: base `65102d8`, rama `feature/f05-validar-usuario-seguridad`, cambios locales sin commit. Docs: base `58938e9`, rama `docs/f05-validar-usuario-seguridad`.
+- Fuente G7 consumida: documentación local `4e4a964aa99000eb884b7da3e26cb487006a18f6`, `specs/contrato-api/openapi.yaml`, operación `obtenerUsuario` (SPEC-18), más controlador y DTO de servicio inspeccionados en el backend de G7. No se modifica el proveedor.
+- `UsuarioSeguridadHttpTests`: token propio y scope exacto, reutilización del token, ID coincidente, roles vacíos, cuentas no activas, `404`, errores técnicos/de permiso, redirecciones, estructura inválida e identidad ajena. No conserva ni expone campos personales recibidos.
+- `GestionFlotaHttpTests`: llamada sin transacción activa, repetición sin llamada adicional, fallo remoto sin escritura/auditoría y baja durante la consulta revalidada antes de confirmar. Las pruebas preexistentes de unicidad y rollback se conservan. Los fixtures de flota, acceso y esquemas heredados identifican la consulta G7 como doble.
+- Doble local ampliado: emite `usuarios:leer` solo por petición explícita y token separado; consulta únicamente UUID de sus perfiles sintéticos. Un UUID desconocido no se fabrica como activo. Compilación y suite standalone aprobadas mediante Java 21; primera compilación corrigió dos errores del test (formulario y nombre de variable), sin omitir aserciones.
+- Comando de Operación: `JAVA_HOME=/tmp/opencode/f02-jdk21 PATH=/tmp/opencode/f02-jdk21/bin:$PATH SPRING_FLYWAY_ENABLED=true ./mvnw spotless:apply clean verify`, con PostgreSQL/RabbitMQ desechables en Testcontainers. Repetición final aprobada: **162 pruebas, cero fallos, errores y omitidas**, BUILD SUCCESS el 09/12/2026 a las 22:57:49 Lima. Log temporal `/tmp/opencode/f05-seguridad-verify-final.log`. No se ejecutaron nuevamente Gestión/Gateway porque no se modifica su código.
+- Emisor: `javac -d /tmp/opencode/f05-seguridad-local seguridad-local/src/EmisorSeguridadLocal.java seguridad-local/pruebas/EmisorSeguridadLocalPruebas.java` y `java -cp /tmp/opencode/f05-seguridad-local EmisorSeguridadLocalPruebas`, utilizando el mismo JDK 21: salida cero, «Pruebas del emisor local completadas».
+- No se prueban cuentas reales, grant real, despliegues ni navegador. Sin migraciones nuevas, sin consulta a bases de G7, sin contraseñas transportadas. Los registros inferiores describen el alcance previo de vinculación exclusivamente local.
+- Configuración Compose validada con `docker compose --env-file .env.example config --quiet`; `git diff --check` aprobado en ambos repositorios. Comprobados 327 enlaces locales existentes antes del último ajuste de UI, sin enlaces rotos.
 
 - Fuente documental: `ES-F05-05-VincularRepartidorConSeguridad.md` en `f3849d9`; IDs conservados; cambios funcionales posteriores en EV-04 y [spec.md](./spec.md).
 - Plan y UI: borradores de [plan.md](./plan.md) y [ui.md](./ui.md) preparados en esta migración.

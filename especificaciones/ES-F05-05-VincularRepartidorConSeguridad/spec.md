@@ -30,14 +30,14 @@ Asociar un perfil local al `usuario_id` de una cuenta creada previamente por el 
 - Identificador UUID comunicado por el canal administrativo de Seguridad.
 - Disparador: `Vincular cuenta` desde `/repartidores`.
 - Resultado: vínculo `VINCULADO` y auditoría; ante rechazo se conserva el estado anterior.
-- La existencia/activación global de la cuenta es una precondición externa; esta operación local no demuestra una comprobación remota.
+- Antes de crear un vínculo nuevo, Operación consulta la cuenta en Seguridad con su token de servicio y `usuarios:leer`. Exige ID coincidente y estado `ACTIVO`, sin exigir rol global `REPARTIDOR`. No consulta Seguridad al abrir jornada ni durante entregas.
 
 ## 4. Flujo principal y alternativas
 
 1. Seleccionar un repartidor activo y pendiente.
 2. Introducir el UUID comunicado por Seguridad.
 3. Validar autorización, formato, existencia y estado del perfil.
-4. Comprobar unicidad de la cuenta y confirmar vínculo y auditoría juntos.
+4. Si el vínculo ya existe con el mismo UUID, responder idempotentemente sin consulta remota. Para uno nuevo, consultar Seguridad fuera de la transacción de escritura y volver a comprobar estado local y unicidad al confirmar vínculo y auditoría juntos.
 5. Responder sin cuerpo y actualizar el catálogo.
 6. Si el mismo vínculo ya existe, confirmar sin otra auditoría; rechazar un cambio de cuenta.
 
@@ -50,6 +50,7 @@ Asociar un perfil local al `usuario_id` de una cuenta creada previamente por el 
 - Perfil inactivo, cuenta ya asociada o intento de sustituir un vínculo: conflicto sin cambios.
 - Perfil inexistente: recurso no encontrado; formato inválido: error de campos.
 - Auditoría y vínculo se confirman o revierten en una transacción.
+- La llamada HTTP no mantiene transacción ni bloqueo local. La comprobación de cuenta refleja el instante de consulta, no garantiza que G7 no cambie después. La sincronización continua queda fuera de este incremento.
 - Estados locales: `PENDIENTE` y `VINCULADO`; no hay rol global `REPARTIDOR` ni estados de provisión remota.
 - Fuente única de formato y códigos: [Operación §4.1](../../integraciones/api-contract-operacion-reparto.md#41-repartidores-y-furgonetas) y [Seguridad §8.4](../../integraciones/api-contract.md#84-creación-y-vinculación-de-un-usuario-repartidor).
 
@@ -57,7 +58,7 @@ Asociar un perfil local al `usuario_id` de una cuenta creada previamente por el 
 
 ### CA-01. Vinculación manual exitosa
 
-- **DADO** un perfil `ACTIVO` y `PENDIENTE` y el UUID de una cuenta creada previamente en Seguridad.
+- **DADO** un perfil `ACTIVO` y `PENDIENTE` y el UUID de una cuenta creada previamente en Seguridad y verificada como `ACTIVO` mediante su API.
 - **CUANDO** el Gestor autorizado asocia ese identificador.
 - **ENTONCES** el perfil queda `VINCULADO`, conserva su estado de registro, guarda el UUID único y registra una auditoría.
 
@@ -96,6 +97,24 @@ Asociar un perfil local al `usuario_id` de una cuenta creada previamente por el 
 - **DADO** un usuario sin `GESTOR_DESPACHO` o un token de servicio.
 - **CUANDO** intenta asociar una cuenta.
 - **ENTONCES** se responde 403 antes de leer o modificar el vínculo.
+
+### CA-08. Cuenta inexistente o no activa
+
+- **DADO** un perfil activo pendiente y una cuenta inexistente o no `ACTIVO`.
+- **CUANDO** se intenta vincular.
+- **ENTONCES** se rechaza sin vínculo ni auditoría de éxito, con el mismo error público para ambas condiciones.
+
+### CA-09. Seguridad no disponible o respuesta no válida
+
+- **DADO** un vínculo nuevo y un timeout, falta de grant, error de servicio o respuesta con ID diferente/incompleta.
+- **CUANDO** se consulta Seguridad.
+- **ENTONCES** no se confirma el vínculo. Los errores y códigos se definen únicamente en Operación §4.1.3.
+
+### CA-10. Revalidación después de la consulta remota
+
+- **DADO** un perfil pendiente que cambia durante la consulta.
+- **CUANDO** se confirma la vinculación.
+- **ENTONCES** se vuelve a validar bajo bloqueo local; una baja o un vínculo incompatible rechaza, y dos repeticiones del mismo vínculo no duplican auditoría.
 
 ## 7. UI, backend y requisitos no funcionales
 

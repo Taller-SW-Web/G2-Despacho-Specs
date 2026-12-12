@@ -91,6 +91,8 @@ La tabla de enlaces siguiente conserva los estados del corte histórico de novie
 
 ## Especificaciones atómicas de F-05
 
+Ampliación de ES-F05-05: validación remota de la cuenta solo al vincular, con `usuarios:leer`. Las comprobaciones locales del nuevo incremento se registran en su evidencia; los resultados previos de CI de la tabla no certifican todavía el grant ni el recorrido con G7 real.
+
 | ID | Comportamiento | Especificación | Estado |
 |---|---|---|---|
 | **ES-F05-01** | Registrar un nuevo repartidor | [Especificación](../especificaciones/ES-F05-01-RegistrarRepartidor/spec.md) · [UI](../especificaciones/ES-F05-01-RegistrarRepartidor/ui.md) · [Plan](../especificaciones/ES-F05-01-RegistrarRepartidor/plan.md) · [Tareas](../especificaciones/ES-F05-01-RegistrarRepartidor/tasks.md) · [Evidencia](../especificaciones/ES-F05-01-RegistrarRepartidor/evidence.md) | Implementación contrastada y CI aprobado; Seguridad real y aceptación humana pendientes |
@@ -104,6 +106,8 @@ La tabla de enlaces siguiente conserva los estados del corte histórico de novie
 | **ES-F05-09** | Cambiar estado de furgoneta | [Especificación](../especificaciones/ES-F05-09-CambiarEstadoFurgoneta/spec.md) · [UI](../especificaciones/ES-F05-09-CambiarEstadoFurgoneta/ui.md) · [Plan](../especificaciones/ES-F05-09-CambiarEstadoFurgoneta/plan.md) · [Tareas](../especificaciones/ES-F05-09-CambiarEstadoFurgoneta/tasks.md) · [Evidencia](../especificaciones/ES-F05-09-CambiarEstadoFurgoneta/evidence.md) | Implementación contrastada y CI aprobado; Seguridad real y aceptación humana pendientes |
 
 ## Requisitos transversales
+
+La integración de contraseñas para ambas apps de Despacho se referencia en [ES-F03-01](../especificaciones/ES-F03-01-AccesoHabilitacionRepartidor/spec.md), CA-05/06, y contrato externo §8.7. La titularidad de credenciales, correo y pantalla de restablecimiento sigue en G7; no crea una funcionalidad de administración de identidades en Despacho.
 
 La gestión de estados del despacho y el seguimiento del pedido en ruta se especifican como requisitos transversales (RT-01 a RT-04) en la sección 6 de [overview.md](../overview.md). No constituyen una funcionalidad independiente.
 
